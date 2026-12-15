@@ -1,12 +1,12 @@
 # Taarun Karthik — Portfolio
 
-A responsive personal portfolio built with plain HTML, CSS, and JavaScript. The visual direction uses warm paper, dark ink, muted olive, and clay accents, with a photo-free illustrated hero and project cards that reveal with glass-shard animations.
+A responsive personal portfolio built with plain HTML, CSS, and JavaScript. Its light, print-inspired visual system pairs warm paper with olive, clay, and saffron accents, using original project diagrams instead of portrait photography.
 
 ## Files
 
 - `index.html` — sections and content
-- `styles.css` — visual design, glass surfaces, responsive layouts, and motion
-- `script.js` — scroll reveals, shard transitions, navigation, and interactions
+- `styles.css` — visual design, responsive layouts, and motion
+- `script.js` — navigation, reading progress, and email-copy interaction
 - `assets/Taarun-SK-Resume.pdf` — résumé download
 - `assets/favicon.svg` — site icon
 

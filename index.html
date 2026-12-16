@@ -3,9 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f2eee5" />
+    <meta name="theme-color" content="#f2ecdc" />
     <meta name="description" content="Taarun Karthik is a Computer Science student at Amrita Bengaluru who builds practical software, AI applications, and developer tools." />
-    <title>Taarun Karthik — Portfolio</title>
+    <meta property="og:title" content="Taarun Karthik · Portfolio" />
+    <meta property="og:description" content="Computer Science student at Amrita Bengaluru building AI applications, developer tools, and full-stack software." />
+    <meta property="og:type" content="website" />
+    <title>Taarun Karthik · Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -15,138 +18,348 @@
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- cinematic opening -->
+    <div class="intro" id="intro" aria-hidden="true">
+      <div class="intro-inner">
+        <div class="intro-meta"><span>TAARUN KARTHIK</span><span>PORTFOLIO · 2026</span></div>
+        <div class="intro-word" id="introWord">
+          <span>T</span><span>A</span><span>A</span><span>R</span><span>U</span><span>N</span>
+        </div>
+        <p class="intro-sub">COMPUTER SCIENCE · AMRITA · BENGALURU</p>
+        <div class="intro-load"><span id="introBar"></span></div>
+        <div class="intro-foot"><span id="introCount">000</span><span>LOADING EXPERIENCE</span><span>CLICK TO ENTER</span></div>
+      </div>
+    </div>
+
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span></div>
     <div class="reading-progress" aria-hidden="true"><span id="readingProgress"></span></div>
 
-    <header class="site-header">
+    <header class="site-header" id="siteHeader">
       <div class="shell header-inner">
         <a class="brand" href="#top" aria-label="Taarun Karthik, home"><span class="brand-mark">TK</span><span>Taarun Karthik</span></a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation"><span></span><span></span></button>
         <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-          <a href="#work">Work</a>
-          <a href="#about">About</a>
-          <a href="#toolkit">Toolkit</a>
-          <a href="#journey">Journey</a>
+          <a href="#work"><span>01</span> Work</a>
+          <a href="#about"><span>02</span> About</a>
+          <a href="#toolkit"><span>03</span> Toolkit</a>
+          <a href="#journey"><span>04</span> Journey</a>
           <a class="nav-contact" href="#contact">Contact <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </header>
 
     <main id="main">
+      <!-- HERO -->
       <section class="hero shell" id="top" aria-labelledby="heroTitle">
+        <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> COMPUTER SCIENCE · AMRITA, BENGALURU</p>
-          <h1 id="heroTitle">I turn rough ideas<br />into <em>useful software.</em></h1>
+          <p class="eyebrow"><span class="status-dot"></span> COMPUTER SCIENCE · AMRITA, BENGALURU <span class="eyebrow-time" id="localTime"></span></p>
+          <h1 id="heroTitle">
+            <span class="line"><span class="line-inner">I turn rough ideas</span></span>
+            <span class="line"><span class="line-inner">into <em>useful software.</em></span></span>
+          </h1>
           <p class="hero-description">I’m Taarun, a Computer Science student at Amrita. I like getting into the details of a problem and building something practical from it.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#work">See what I’ve built <span aria-hidden="true">↓</span></a>
+            <a class="button button-primary" href="#work">Enter the build universe <span aria-hidden="true">→</span></a>
             <a class="button button-secondary" href="assets/Taarun-SK-Resume.pdf" download>Download resume <span aria-hidden="true">↓</span></a>
           </div>
-          <div class="hero-foot"><span>AI & DATA</span><i></i><span>FULL-STACK</span><i></i><span>DEVELOPER TOOLS</span></div>
+          <div class="hero-foot"><span>AI &amp; DATA</span><i></i><span>FULL-STACK</span><i></i><span>DEVELOPER TOOLS</span></div>
         </div>
 
-        <aside class="recent-work" aria-label="A few recent projects">
-          <div class="recent-heading"><span>BUILD BOARD / 03</span><span>RECENT BUILDS</span></div>
-          <a class="recent-row" href="#project-jarvis"><span class="recent-number">01</span><span class="recent-copy"><strong>JARVIS Recruit AI</strong><small>Recruiting workflows</small></span><span class="recent-arrow" aria-hidden="true">↗</span></a>
-          <a class="recent-row" href="#project-blast-radius"><span class="recent-number">02</span><span class="recent-copy"><strong>BlastRadius</strong><small>Dependency analysis</small></span><span class="recent-arrow" aria-hidden="true">↗</span></a>
-          <a class="recent-row" href="#project-privacy-shield"><span class="recent-number">03</span><span class="recent-copy"><strong>PrivacyShield</strong><small>Data privacy tools</small></span><span class="recent-arrow" aria-hidden="true">↗</span></a>
-          <div class="recent-footer"><span>IDEA</span><i></i><span>BUILD</span><i></i><span>REFINE</span></div>
-        </aside>
+        <figure class="portrait-card hero-portrait">
+          <div class="portrait-stage">
+            <img class="portrait-source" id="portraitSource" src="assets/portrait.jpeg" alt="Taarun Karthik" />
+            <canvas class="portrait-canvas" id="portraitCanvas" aria-hidden="true"></canvas>
+          </div>
+          <figcaption><span>SUBJECT / TK</span><span>BENGALURU · 2026</span></figcaption>
+        </figure>
         <div class="hero-caption"><span>01</span><span>PORTFOLIO / 2026</span></div>
       </section>
 
-      <section class="work section" id="work" aria-labelledby="workTitle">
-        <div class="shell">
-          <div class="section-heading">
-            <div><p class="eyebrow section-kicker">01 / SELECTED WORK</p><h2 id="workTitle">Projects with a<br /><em>purpose.</em></h2></div>
-            <p class="section-intro">A mix of tools and applications I’ve built while exploring AI, privacy, developer experience, and full-stack software.</p>
+      <!-- MARQUEE BAND -->
+      <div class="marquee band" aria-hidden="true">
+        <div class="marquee-track">
+          <span class="marquee-half"><span>AI &amp; DATA</span><i>✦</i><span>FULL-STACK</span><i>✦</i><span>DEVELOPER TOOLS</span><i>✦</i><span>COMPUTER VISION</span><i>✦</i><span>GRAPH SYSTEMS</span><i>✦</i><span>PRIVACY</span><i>✦</i></span>
+          <span class="marquee-half"><span>AI &amp; DATA</span><i>✦</i><span>FULL-STACK</span><i>✦</i><span>DEVELOPER TOOLS</span><i>✦</i><span>COMPUTER VISION</span><i>✦</i><span>GRAPH SYSTEMS</span><i>✦</i><span>PRIVACY</span><i>✦</i></span>
+        </div>
+      </div>
+
+      <!-- PROJECT UNIVERSE -->
+      <section class="universe" id="work" aria-labelledby="workTitle">
+        <div class="universe-pin">
+          <div class="shell universe-head">
+            <div>
+              <p class="eyebrow section-kicker">01 / SELECTED WORK</p>
+              <h2 id="workTitle">Selected <em>projects.</em></h2>
+            </div>
+            <p class="universe-hint"><span class="hint-line"></span> SCROLL TO TRAVEL</p>
           </div>
 
-          <div class="project-grid">
-            <article class="project-card" id="project-jarvis">
-              <div class="project-art art-jarvis" aria-hidden="true"><span class="art-label">JARVIS / RECRUITING</span><div class="recruit-preview"><div class="preview-sidebar"><i></i><i></i><i></i></div><div class="preview-main"><b></b><span></span><span></span><div class="preview-pill">REVIEW</div></div></div><span class="art-index">01</span></div>
-              <div class="project-body"><div class="project-meta"><span>AI APPLICATION</span><span>2026</span></div><h3>JARVIS Recruit AI</h3><p>An AI-assisted recruiting app for resume analysis, structured interviews, and candidate review.</p><ul class="tag-list"><li>React</li><li>FastAPI</li><li>Supabase</li></ul><div class="project-links"><a href="https://github.com/Taarunkarthik/MSpectra-2026-Submissions" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a><a href="https://jarvis-psi-black.vercel.app/" target="_blank" rel="noopener noreferrer">Live build <span aria-hidden="true">↗</span></a></div></div>
+          <div class="universe-track" id="universeTrack">
+            <article class="panel" id="project-jarvis" data-scene="jarvis" data-index="01" data-story="A team-built AI recruiting workspace from MS Spectra 2026, where it placed 2nd. Candidate resumes are parsed and scored, interviews are structured around the parsed profile, and every answer lands in one review sheet before a human signs off. React front end, FastAPI services, Supabase for auth and data.">
+              <header class="panel-top"><span class="panel-index">01</span><span class="panel-kind">AI APPLICATION · 2026</span><span class="panel-live"><i></i>LIVE</span></header>
+              <div class="panel-main">
+                <div class="panel-copy">
+                  <h3 class="panel-title">JARVIS Recruit AI</h3>
+                  <p class="panel-desc">An AI-assisted recruiting app for resume analysis, structured interviews, and candidate review. Built as a team submission for MS Spectra 2026.</p>
+                  <ul class="tag-list"><li>React</li><li>FastAPI</li><li>Supabase</li></ul>
+                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/MSpectra-2026-Submissions" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a><a href="https://jarvis-psi-black.vercel.app/" target="_blank" rel="noopener noreferrer">Live build <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
+                  <div class="panel-foot"><span>FIG. 01</span><span>CANDIDATE REVIEW PIPELINE</span></div>
+                </div>
+                <div class="panel-stage" data-open-project>
+                  <canvas class="scene-canvas" data-scene="jarvis"></canvas>
+                  <span class="stage-tag stage-tag-tl">JARVIS / UI-01</span>
+                  <span class="stage-tag stage-tag-br">LIVE RENDER</span>
+                </div>
+              </div>
             </article>
 
-            <article class="project-card" id="project-blast-radius">
-              <div class="project-art art-blast" aria-hidden="true"><span class="art-label">BLASTRADIUS / DEPENDENCIES</span><svg class="network-drawing" viewBox="0 0 440 180"><path d="M66 92 166 45 258 96 364 50M166 45l33 97 59-46 69 60M66 92l133 50 165 15"/><circle cx="66" cy="92" r="8"/><circle cx="166" cy="45" r="8"/><circle cx="258" cy="96" r="9"/><circle cx="364" cy="50" r="8"/><circle cx="199" cy="142" r="8"/><circle cx="327" cy="157" r="8"/></svg><span class="art-index">02</span></div>
-              <div class="project-body"><div class="project-meta"><span>DEVELOPER TOOL</span><span>2026</span></div><h3>BlastRadius</h3><p>A local-first CLI that maps JavaScript and TypeScript dependencies and traces how failures can spread.</p><ul class="tag-list"><li>Python</li><li>JavaScript</li><li>TypeScript</li></ul><div class="project-links"><a href="https://github.com/Taarunkarthik/BLAST_RADIUS" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a></div></div>
+            <article class="panel" id="project-blast-radius" data-scene="blast" data-index="02" data-story="A local-first CLI for JavaScript and TypeScript codebases. It builds the module dependency graph, then answers the question that matters during a refactor: if this file breaks, what else breaks? Failures are traced outward through the graph so you see the blast radius before you touch anything.">
+              <header class="panel-top"><span class="panel-index">02</span><span class="panel-kind">DEVELOPER TOOL · 2026</span><span class="panel-live"><i></i>CLI</span></header>
+              <div class="panel-main">
+                <div class="panel-copy">
+                  <h3 class="panel-title">BlastRadius</h3>
+                  <p class="panel-desc">A local-first CLI that maps JavaScript and TypeScript dependencies and traces how a failure can spread through a codebase.</p>
+                  <ul class="tag-list"><li>Python</li><li>JavaScript</li><li>TypeScript</li></ul>
+                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/BLAST_RADIUS" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
+                  <div class="panel-foot"><span>FIG. 02</span><span>DEPENDENCY BLAST MAP</span></div>
+                </div>
+                <div class="panel-stage" data-open-project>
+                  <canvas class="scene-canvas" data-scene="blast"></canvas>
+                  <span class="stage-tag stage-tag-tl">BLASTRADIUS / GRAPH</span>
+                  <span class="stage-tag stage-tag-br">BFS DEPTH 3</span>
+                </div>
+              </div>
             </article>
 
-            <article class="project-card" id="project-privacy-shield">
-              <div class="project-art art-privacy" aria-hidden="true"><span class="art-label">PRIVACYSHIELD / DATA CONTROL</span><div class="data-preview"><span>NAME</span><b></b><span>EMAIL</span><b></b><span>IDENTIFIER</span><b></b></div><span class="privacy-stamp">REVIEW<br />BEFORE<br />MASKING</span><span class="art-index">03</span></div>
-              <div class="project-body"><div class="project-meta"><span>DATABASE + PRIVACY</span><span>2026</span></div><h3>PrivacyShield</h3><p>Finds sensitive data and supports human-approved masking through PostgreSQL security-barrier views.</p><ul class="tag-list"><li>Python</li><li>PostgreSQL</li></ul><div class="project-links"><a href="https://github.com/Taarunkarthik/PRIVACY-SHIELD" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a><a href="https://privacy-shield-gamma.vercel.app/" target="_blank" rel="noopener noreferrer">Live build <span aria-hidden="true">↗</span></a></div></div>
+            <article class="panel" id="project-privacy-shield" data-scene="privacy" data-index="03" data-story="A database privacy tool for PostgreSQL. It finds sensitive columns, proposes what to mask, and waits for human approval. Masking is enforced by security-barrier views, so downstream queries never see raw values - the protection lives in the database, not in application code.">
+              <header class="panel-top"><span class="panel-index">03</span><span class="panel-kind">DATABASE + PRIVACY · 2026</span><span class="panel-live"><i></i>LIVE</span></header>
+              <div class="panel-main">
+                <div class="panel-copy">
+                  <h3 class="panel-title">PrivacyShield</h3>
+                  <p class="panel-desc">Finds sensitive data and supports human-approved masking through PostgreSQL security-barrier views.</p>
+                  <ul class="tag-list"><li>Python</li><li>PostgreSQL</li></ul>
+                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/PRIVACY-SHIELD" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a><a href="https://privacy-shield-gamma.vercel.app/" target="_blank" rel="noopener noreferrer">Live build <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
+                  <div class="panel-foot"><span>FIG. 03</span><span>HUMAN-IN-THE-LOOP MASKING</span></div>
+                </div>
+                <div class="panel-stage" data-open-project>
+                  <canvas class="scene-canvas" data-scene="privacy"></canvas>
+                  <span class="stage-tag stage-tag-tl">PRIVACYSHIELD / VIEW</span>
+                  <span class="stage-tag stage-tag-br">ROW LEVEL</span>
+                </div>
+              </div>
             </article>
 
-            <article class="project-card" id="project-dergsql">
-              <div class="project-art art-route" aria-hidden="true"><span class="art-label">DERGSQL / ROUTE PLANNING</span><svg class="route-drawing" viewBox="0 0 440 180"><path d="M48 133h78c46 0 33-87 91-87h31c47 0 30 84 88 84h55"/><circle cx="48" cy="133" r="8"/><circle cx="217" cy="46" r="8"/><circle cx="336" cy="130" r="8"/><circle cx="391" cy="130" r="8"/></svg><span class="route-note">INCIDENT-AWARE<br />ROUTING</span><span class="art-index">04</span></div>
-              <div class="project-body"><div class="project-meta"><span>GRAPH SYSTEM</span><span>2026</span></div><h3>DERGSQL</h3><p>An emergency-routing MVP with reviewed incident reports, transactional road impacts, and vehicle-aware routes.</p><ul class="tag-list"><li>FastAPI</li><li>Neo4j</li><li>Dijkstra</li></ul><div class="project-links"><a href="https://github.com/Taarunkarthik/DERGSQL" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a></div></div>
+            <article class="panel" id="project-dergsql" data-scene="derg" data-index="04" data-story="An emergency-routing MVP on a graph database. Incident reports are reviewed before they count, road impacts are applied transactionally, and routes are computed per vehicle with Dijkstra over Neo4j - so an ambulance route can differ from a car route.">
+              <header class="panel-top"><span class="panel-index">04</span><span class="panel-kind">GRAPH SYSTEM · 2026</span><span class="panel-live"><i></i>MVP</span></header>
+              <div class="panel-main">
+                <div class="panel-copy">
+                  <h3 class="panel-title">DERGSQL</h3>
+                  <p class="panel-desc">An emergency-routing MVP with reviewed incident reports, transactional road impacts, and vehicle-aware routes.</p>
+                  <ul class="tag-list"><li>FastAPI</li><li>Neo4j</li><li>Dijkstra</li></ul>
+                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/DERGSQL" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
+                  <div class="panel-foot"><span>FIG. 04</span><span>INCIDENT-AWARE ROUTING</span></div>
+                </div>
+                <div class="panel-stage" data-open-project>
+                  <canvas class="scene-canvas" data-scene="derg"></canvas>
+                  <span class="stage-tag stage-tag-tl">DERGSQL / ROUTER</span>
+                  <span class="stage-tag stage-tag-br">SHORTEST PATH</span>
+                </div>
+              </div>
             </article>
 
-            <article class="project-card" id="project-cloud-removal">
-              <div class="project-art art-cloud" aria-hidden="true"><span class="art-label">CLOUD REMOVAL / IMAGE STUDY</span><div class="image-compare"><div><span>INPUT</span><i></i></div><b aria-hidden="true">→</b><div><span>OUTPUT</span><i></i></div></div><span class="art-index">05</span></div>
-              <div class="project-body"><div class="project-meta"><span>COMPUTER VISION</span><span>2025</span></div><h3>Cloud Removal</h3><p>A U-Net prototype for restoring satellite imagery, evaluated with synthetic cloudy and clear image pairs.</p><ul class="tag-list"><li>Python</li><li>U-Net</li><li>PSNR / SSIM</li></ul><div class="project-links"><a href="https://github.com/Taarunkarthik/cloud-removal" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a></div></div>
+            <article class="panel" id="project-cloud-removal" data-scene="cloud" data-index="05" data-story="A computer-vision study: a U-Net trained to reconstruct satellite imagery from synthetic cloudy and clear pairs, measured with PSNR and SSIM. The interesting part is the evaluation loop - generating realistic cloud cover and checking how much signal survives.">
+              <header class="panel-top"><span class="panel-index">05</span><span class="panel-kind">COMPUTER VISION · 2025</span><span class="panel-live"><i></i>U-NET</span></header>
+              <div class="panel-main">
+                <div class="panel-copy">
+                  <h3 class="panel-title">Cloud Removal</h3>
+                  <p class="panel-desc">A U-Net prototype for restoring satellite imagery, evaluated with synthetic cloudy and clear image pairs.</p>
+                  <ul class="tag-list"><li>Python</li><li>U-Net</li><li>PSNR / SSIM</li></ul>
+                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/cloud-removal" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
+                  <div class="panel-foot"><span>FIG. 05</span><span>IMAGE RECONSTRUCTION</span></div>
+                </div>
+                <div class="panel-stage" data-open-project>
+                  <canvas class="scene-canvas" data-scene="cloud"></canvas>
+                  <span class="stage-tag stage-tag-tl">CLOUD REMOVAL / U-NET</span>
+                  <span class="stage-tag stage-tag-br">PSNR / SSIM</span>
+                </div>
+              </div>
             </article>
 
-            <article class="project-card" id="project-exit-code">
-              <div class="project-art art-debug" aria-hidden="true"><span class="art-label">EXIT CODE 0 / DEBUGGING CHALLENGE</span><div class="code-preview"><div class="code-top"><i></i><i></i><i></i><span>challenge.py</span></div><p><b>01</b> def score(team):</p><p><b>02</b> &nbsp; total = 0</p><p><b>03</b> &nbsp; return total / 0</p></div><span class="art-index">06</span></div>
-              <div class="project-body"><div class="project-meta"><span>IEEE CS · EDUCATION</span><span>2025</span></div><h3>Exit Code 0</h3><p>An IEEE CS learning platform with 30 debugging challenges, server-controlled scoring, timers, and a leaderboard.</p><ul class="tag-list"><li>Flask</li><li>SQLite</li><li>IEEE CS</li></ul><div class="project-links"><a href="https://github.com/Taarunkarthik/Exit-Code-0-IEEE-CS" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a></div></div>
+            <article class="panel" id="project-exit-code" data-scene="exit" data-index="06" data-story="An IEEE CS learning platform with 30 debugging challenges. Scoring is server controlled, challenges run against timers, and a leaderboard keeps the competitive edge - built so students practice reading code and fixing what is broken.">
+              <header class="panel-top"><span class="panel-index">06</span><span class="panel-kind">IEEE CS · EDUCATION · 2025</span><span class="panel-live"><i></i>LIVE</span></header>
+              <div class="panel-main">
+                <div class="panel-copy">
+                  <h3 class="panel-title">Exit Code 0</h3>
+                  <p class="panel-desc">An IEEE CS learning platform with 30 debugging challenges, server-controlled scoring, timers, and a leaderboard.</p>
+                  <ul class="tag-list"><li>Flask</li><li>SQLite</li><li>IEEE CS</li></ul>
+                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/Exit-Code-0-IEEE-CS" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
+                  <div class="panel-foot"><span>FIG. 06</span><span>DEBUGGING CHALLENGES</span></div>
+                </div>
+                <div class="panel-stage" data-open-project>
+                  <canvas class="scene-canvas" data-scene="exit"></canvas>
+                  <span class="stage-tag stage-tag-tl">EXIT CODE 0 / TERM</span>
+                  <span class="stage-tag stage-tag-br">SCORE / REVIEW</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel panel-outro">
+              <p class="cover-eyebrow">END OF DECK</p>
+              <h3>More experiments live on GitHub.</h3>
+              <a class="button button-primary" href="https://github.com/Taarunkarthik" target="_blank" rel="noopener noreferrer">Browse all repositories <span aria-hidden="true">↗</span></a>
+              <div class="cover-foot"><span>NEXT / CONTACT</span><a href="#contact">Say hello →</a></div>
             </article>
           </div>
-          <div class="work-footer"><span>MORE PROJECTS AND EXPERIMENTS</span><a href="https://github.com/Taarunkarthik" target="_blank" rel="noopener noreferrer">Browse GitHub <span aria-hidden="true">↗</span></a></div>
+
+          <div class="universe-rail" aria-hidden="true">
+            <span class="rail-track"><span class="rail-fill" id="universeRailFill"></span><span class="rail-ticks" id="universeTicks" aria-hidden="true"></span></span>
+            <span class="rail-count" id="universeCount">01 / 06</span>
+          </div>
         </div>
       </section>
 
+      <!-- ABOUT -->
       <section class="about section" id="about" aria-labelledby="aboutTitle">
         <div class="shell">
-          <div class="section-heading about-heading">
+          <div class="section-heading about-heading" data-reveal>
             <div><p class="eyebrow section-kicker">02 / ABOUT</p><h2 id="aboutTitle">A little about<br /><em>how I work.</em></h2></div>
-            <div class="about-copy"><p class="about-lede">I’m studying Computer Science and Engineering at Amrita Vishwa Vidyapeetham in Bengaluru.</p><p>I enjoy starting with a real problem, figuring out what matters, and working through the details until the result is useful. My projects have taken me from AI-assisted recruiting and data privacy to developer tools and emergency routing.</p><p>Outside my own builds, I’m an executive in Amrita’s IEEE Computer Society student branch. I contributed to Exit Code 0, a platform that gives students hands-on debugging practice.</p></div>
+            <div class="about-copy">
+              <p class="about-lede">I’m studying Computer Science and Engineering at Amrita Vishwa Vidyapeetham in Bengaluru.</p>
+              <p>I enjoy starting with a real problem, figuring out what matters, and working through the details until the result is useful. My projects have taken me from AI-assisted recruiting and data privacy to developer tools and emergency routing.</p>
+              <p>Outside my own builds, I’m an executive in Amrita’s IEEE Computer Society student branch. I contributed to Exit Code 0, a platform that gives students hands-on debugging practice.</p>
+              <blockquote class="about-quote">
+                <p>“I like getting into the details of a problem and building something practical from it.”</p>
+                <cite>TAARUN KARTHIK · BENGALURU</cite>
+              </blockquote>
+            </div>
           </div>
-          <div class="about-facts"><div><span>STUDYING</span><strong>B.Tech · Computer Science</strong><small>AMRITA VISHWA VIDYAPEETHAM</small></div><div><span>BASED IN</span><strong>Bengaluru, India</strong><small>AMRITA BENGALURU CAMPUS</small></div><div><span>CONTRIBUTING</span><strong>IEEE Computer Society</strong><small>STUDENT BRANCH EXECUTIVE</small></div></div>
+          <div class="about-row" data-reveal>
+            <div class="about-facts">
+              <div><span>STUDYING</span><strong>B.Tech · Computer Science</strong><small>AMRITA VISHWA VIDYAPEETHAM</small></div>
+              <div><span>BASED IN</span><strong>Bengaluru, India</strong><small>AMRITA BENGALURU CAMPUS</small></div>
+              <div><span>CONTRIBUTING</span><strong>IEEE Computer Society</strong><small>STUDENT BRANCH EXECUTIVE</small></div>
+            </div>
+          </div>
         </div>
       </section>
 
+      <!-- TOOLKIT -->
       <section class="toolkit section" id="toolkit" aria-labelledby="toolkitTitle">
-        <div class="shell">
-          <div class="section-heading toolkit-heading">
-            <div><p class="eyebrow section-kicker">03 / TOOLKIT</p><h2 id="toolkitTitle">Tools I reach<br /><em>for.</em></h2></div>
-            <p class="section-intro">The languages and frameworks I’ve used across projects, prototypes, and coursework.</p>
-          </div>
-          <div class="tool-grid">
-            <article class="tool-card"><span>01</span><h3>Languages</h3><p>Python, JavaScript, TypeScript, SQL</p></article>
-            <article class="tool-card"><span>02</span><h3>Frameworks</h3><p>React, Vite, FastAPI, Flask, Streamlit</p></article>
-            <article class="tool-card"><span>03</span><h3>Data + tools</h3><p>PostgreSQL, Supabase, SQLite, Neo4j, Git</p></article>
-            <article class="tool-card"><span>04</span><h3>Methods</h3><p>U-Net, LLM workflows, image reconstruction, data structures</p></article>
-          </div>
+        <div class="shell section-heading toolkit-heading" data-reveal>
+          <div><p class="eyebrow section-kicker">03 / TOOLKIT</p><h2 id="toolkitTitle">Tools I reach<br /><em>for.</em></h2></div>
+          <p class="section-intro">The languages and frameworks I’ve used across projects, prototypes, and coursework.</p>
+        </div>
+        <div class="tool-marquee solid" aria-hidden="true"><div class="marquee-track"><span class="marquee-half"><span>PYTHON</span><i>✦</i><span>JAVASCRIPT</span><i>✦</i><span>TYPESCRIPT</span><i>✦</i><span>SQL</span><i>✦</i><span>REACT</span><i>✦</i><span>VITE</span><i>✦</i></span><span class="marquee-half"><span>PYTHON</span><i>✦</i><span>JAVASCRIPT</span><i>✦</i><span>TYPESCRIPT</span><i>✦</i><span>SQL</span><i>✦</i><span>REACT</span><i>✦</i><span>VITE</span><i>✦</i></span></div></div>
+        <div class="tool-marquee outline" aria-hidden="true"><div class="marquee-track reverse"><span class="marquee-half"><span>FASTAPI</span><i>✦</i><span>FLASK</span><i>✦</i><span>STREAMLIT</span><i>✦</i><span>POSTGRESQL</span><i>✦</i><span>SUPABASE</span><i>✦</i><span>SQLITE</span><i>✦</i><span>NEO4J</span><i>✦</i><span>GIT</span><i>✦</i></span><span class="marquee-half"><span>FASTAPI</span><i>✦</i><span>FLASK</span><i>✦</i><span>STREAMLIT</span><i>✦</i><span>POSTGRESQL</span><i>✦</i><span>SUPABASE</span><i>✦</i><span>SQLITE</span><i>✦</i><span>NEO4J</span><i>✦</i><span>GIT</span><i>✦</i></span></div></div>
+        <div class="tool-marquee small" aria-hidden="true"><div class="marquee-track slow"><span class="marquee-half"><span>U-NET</span><i>✦</i><span>LLM WORKFLOWS</span><i>✦</i><span>DIJKSTRA</span><i>✦</i><span>IMAGE RECONSTRUCTION</span><i>✦</i><span>DATA STRUCTURES</span><i>✦</i></span><span class="marquee-half"><span>U-NET</span><i>✦</i><span>LLM WORKFLOWS</span><i>✦</i><span>DIJKSTRA</span><i>✦</i><span>IMAGE RECONSTRUCTION</span><i>✦</i><span>DATA STRUCTURES</span><i>✦</i></span></div></div>
+
+        <div class="shell tool-grid" data-reveal>
+          <article class="tool-card"><span>01</span><h3>Languages</h3><p>Python, JavaScript, TypeScript, SQL</p></article>
+          <article class="tool-card"><span>02</span><h3>Frameworks</h3><p>React, Vite, FastAPI, Flask, Streamlit</p></article>
+          <article class="tool-card"><span>03</span><h3>Data + tools</h3><p>PostgreSQL, Supabase, SQLite, Neo4j, Git</p></article>
+          <article class="tool-card"><span>04</span><h3>Methods</h3><p>U-Net, LLM workflows, image reconstruction, data structures</p></article>
         </div>
       </section>
 
+      <!-- JOURNEY -->
       <section class="journey section" id="journey" aria-labelledby="journeyTitle">
         <div class="shell">
-          <div class="section-heading journey-heading">
+          <div class="section-heading journey-heading" data-reveal>
             <div><p class="eyebrow section-kicker">04 / JOURNEY</p><h2 id="journeyTitle">Learning by<br /><em>doing.</em></h2></div>
             <p class="section-intro">A few milestones from university, student teams, and the work I’ve taken on along the way.</p>
           </div>
-          <div class="timeline">
-            <article class="timeline-entry"><span class="timeline-number">01</span><div><small>EDUCATION · IN PROGRESS</small><h3>B.Tech, Computer Science and Engineering</h3><p>Amrita Vishwa Vidyapeetham · Bengaluru Campus</p></div><span class="timeline-date">CURRENT</span></article>
-            <article class="timeline-entry"><span class="timeline-number">02</span><div><small>ACHIEVEMENT · TEAM JARVIS</small><h3>2nd place · MS Spectra 2026</h3><p>Hosted by Microsoft Ignite Students Club, Amrita Bengaluru.</p></div><span class="timeline-date">2026</span></article>
-            <article class="timeline-entry"><span class="timeline-number">03</span><div><small>LEADERSHIP · IEEE COMPUTER SOCIETY</small><h3>Student Branch Chapter Executive</h3><p>Amrita Vishwa Vidyapeetham · Bengaluru</p></div><span class="timeline-date">CAMPUS</span></article>
-            <article class="timeline-entry"><span class="timeline-number">04</span><div><small>CERTIFICATION · IBM SKILLSBUILD</small><h3>Getting Started with Artificial Intelligence</h3><p>Completed November 2025.</p></div><span class="timeline-date">2025</span></article>
+          <div class="journey-grid">
+            <div class="journey-readout" aria-hidden="true">
+              <div class="orbit-wrap">
+                <svg class="orbit" viewBox="0 0 240 240">
+                  <circle class="orbit-ring" cx="120" cy="120" r="88" />
+                  <circle class="orbit-dash" cx="120" cy="120" r="104" />
+                  <circle class="orbit-dot" data-dot="0" cx="120" cy="32" r="5" />
+                  <circle class="orbit-dot" data-dot="1" cx="208" cy="120" r="5" />
+                  <circle class="orbit-dot" data-dot="2" cx="120" cy="208" r="5" />
+                  <circle class="orbit-dot" data-dot="3" cx="32" cy="120" r="5" />
+                  <text class="orbit-mark" x="120" y="126" text-anchor="middle">TK</text>
+                </svg>
+              </div>
+              <p class="orbit-label">MILESTONE <span id="journeyCount">01 / 04</span></p>
+            </div>
+            <div class="timeline">
+              <article class="journey-entry is-active">
+                <span class="journey-number">01</span>
+                <div><small>EDUCATION · IN PROGRESS</small><h3>B.Tech, Computer Science and Engineering</h3><p>Amrita Vishwa Vidyapeetham · Bengaluru Campus</p></div>
+                <span class="journey-date">CURRENT</span>
+              </article>
+              <article class="journey-entry">
+                <span class="journey-number">02</span>
+                <div><small>ACHIEVEMENT · TEAM JARVIS</small><h3>2nd place · MS Spectra 2026</h3><p>Hosted by Microsoft Ignite Students Club, Amrita Bengaluru.</p></div>
+                <span class="journey-date">2026</span>
+              </article>
+              <article class="journey-entry">
+                <span class="journey-number">03</span>
+                <div><small>LEADERSHIP · IEEE COMPUTER SOCIETY</small><h3>Student Branch Chapter Executive</h3><p>Amrita Vishwa Vidyapeetham · Bengaluru</p></div>
+                <span class="journey-date">CAMPUS</span>
+              </article>
+              <article class="journey-entry">
+                <span class="journey-number">04</span>
+                <div><small>CERTIFICATION · IBM SKILLSBUILD</small><h3>Getting Started with Artificial Intelligence</h3><p>Completed November 2025.</p></div>
+                <span class="journey-date">2025</span>
+              </article>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="contact section" id="contact" aria-labelledby="contactTitle">
-        <div class="shell">
-          <div class="section-heading contact-heading">
-            <div><p class="eyebrow section-kicker">05 / CONTACT</p><h2 id="contactTitle">Have a good<br /><em>problem?</em></h2></div>
-            <div class="contact-copy"><p>If you’re building something thoughtful, have an interesting problem, or just want to say hello, I’d be glad to hear from you.</p><div class="contact-actions"><a class="button button-primary" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=taarunkarthik%40gmail.com" target="_blank" rel="noopener noreferrer">Write to me <span aria-hidden="true">↗</span></a><button class="button button-secondary" type="button" data-copy-email="taarunkarthik@gmail.com">Copy email <span aria-hidden="true">⧉</span></button></div></div>
+      <!-- FINALE / CONTACT -->
+      <section class="finale" id="contact" aria-labelledby="contactTitle">
+        <canvas class="finale-canvas" id="finaleCanvas" aria-hidden="true"></canvas>
+        <div class="finale-fog" aria-hidden="true"></div>
+        <div class="shell finale-inner">
+          <p class="eyebrow finale-kicker"><span class="status-dot"></span> 05 / CONTACT · OPEN TO INTERNSHIPS</p>
+          <h2 id="contactTitle" class="finale-title">Have a good<br /><em>problem?</em></h2>
+          <p class="finale-copy">If you’re building something thoughtful, have an interesting problem, or just want to say hello, I’d be glad to hear from you.</p>
+          <div class="contact-actions">
+            <a class="button button-primary" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=taarunkarthik%40gmail.com" target="_blank" rel="noopener noreferrer">Write to me <span aria-hidden="true">↗</span></a>
+            <button class="button button-secondary" type="button" data-copy-email="taarunkarthik@gmail.com">Copy email <span aria-hidden="true">⧉</span></button>
           </div>
-          <div class="contact-links"><a href="https://github.com/Taarunkarthik" target="_blank" rel="noopener noreferrer"><span>GITHUB</span><strong>@Taarunkarthik</strong><i aria-hidden="true">↗</i></a><a href="https://www.linkedin.com/in/taarun-karthik-00437237b" target="_blank" rel="noopener noreferrer"><span>LINKEDIN</span><strong>Connect with me</strong><i aria-hidden="true">↗</i></a><a href="assets/Taarun-SK-Resume.pdf" download><span>RESUME</span><strong>Download PDF</strong><i aria-hidden="true">↓</i></a></div>
-          <footer class="site-footer"><a class="brand" href="#top"><span class="brand-mark">TK</span><span>Taarun Karthik</span></a><a href="#top">Back to top ↑</a></footer>
+          <div class="contact-links">
+            <a href="https://github.com/Taarunkarthik" target="_blank" rel="noopener noreferrer"><span>GITHUB</span><strong>@Taarunkarthik</strong><i aria-hidden="true">↗</i></a>
+            <a href="https://www.linkedin.com/in/taarun-karthik-00437237b" target="_blank" rel="noopener noreferrer"><span>LINKEDIN</span><strong>Connect with me</strong><i aria-hidden="true">↗</i></a>
+            <a href="assets/Taarun-SK-Resume.pdf" download><span>RESUME</span><strong>Download PDF</strong><i aria-hidden="true">↓</i></a>
+          </div>
+          <div class="finale-mark" aria-hidden="true"><span>T</span><span>A</span><span>A</span><span>R</span><span>U</span><span>N</span></div>
+          <div class="finale-stamp" aria-hidden="true">
+            <svg class="seal" viewBox="0 0 200 200">
+              <defs><path id="sealPath" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0" /></defs>
+              <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="1" />
+              <circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5" />
+              <text class="seal-text"><textPath href="#sealPath">TAARUN KARTHIK · COMPUTER SCIENCE · BENGALURU · </textPath></text>
+              <text class="seal-mark" x="100" y="112" text-anchor="middle">TK</text>
+            </svg>
+          </div>
+          <footer class="site-footer">
+            <a class="brand" href="#top"><span class="brand-mark">TK</span><span>Taarun Karthik</span></a>
+            <span class="footer-note">BENGALURU, INDIA</span>
+            <a href="#top">Back to top ↑</a>
+          </footer>
         </div>
       </section>
     </main>
+
+    <dialog class="project-dialog" id="projectDialog" aria-labelledby="dialogTitle">
+      <div class="dialog-top"><span id="dialogIndex">01</span><span id="dialogMeta">AI APPLICATION · 2026</span><button class="dialog-close" type="button" aria-label="Close project details">×</button></div>
+      <h3 id="dialogTitle">JARVIS Recruit AI</h3>
+      <p id="dialogCopy"></p>
+      <p class="dialog-label">HOW IT WORKS</p>
+      <div class="dialog-flow" id="dialogFlow"></div>
+      <p class="dialog-label">HIGHLIGHTS</p>
+      <ul class="dialog-points" id="dialogPoints"></ul>
+      <ul class="tag-list" id="dialogTags"></ul>
+      <div class="panel-links" id="dialogLinks"></div>
+    </dialog>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>

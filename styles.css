@@ -259,10 +259,7 @@ body.intro-visible .intro-word span {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  gap: 11px;
   white-space: nowrap;
 }
 .brand-mark {
@@ -270,14 +267,17 @@ body.intro-visible .intro-word span {
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--saffron);
-  font: 500 10px var(--mono);
-  letter-spacing: -0.08em;
-  transition: transform 0.3s var(--ease-out), background 0.3s;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  box-shadow: 2.5px 2.5px 0 var(--saffron);
+  color: var(--ink);
+  font: 400 14px var(--serif);
+  letter-spacing: -0.04em;
+  transition: transform 0.3s var(--ease-out), background 0.3s, box-shadow 0.3s;
 }
-.brand:hover .brand-mark { transform: rotate(-12deg); background: var(--clay); color: var(--surface); }
+.brand:hover .brand-mark { transform: rotate(-5deg); background: var(--saffron); box-shadow: 2.5px 2.5px 0 var(--ink); }
+.brand-name { display: grid; gap: 3px; font: 400 16px/1 var(--serif); letter-spacing: -0.01em; }
+.brand-name small { color: var(--muted); font: 7.5px var(--mono); letter-spacing: 0.2em; }
 
 .main-nav { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); }
 .main-nav > a {
@@ -1026,8 +1026,10 @@ body.is-loaded .hero-portrait { opacity: 1; transform: rotate(1.6deg); transitio
   font: 10px var(--mono);
   letter-spacing: 0.06em;
 }
-.site-footer .brand { color: var(--paper); font: 600 13px var(--sans); letter-spacing: 0; }
-.site-footer .brand-mark { width: 29px; height: 29px; border-color: var(--paper); font-size: 9px; }
+.site-footer .brand { color: var(--paper); }
+.site-footer .brand-name { font: 400 14px var(--serif); }
+.site-footer .brand-name small { display: none; }
+.site-footer .brand-mark { width: 29px; height: 29px; border-color: var(--paper); background: transparent; color: var(--paper); font-size: 12px; box-shadow: 2px 2px 0 var(--saffron); }
 .footer-note { display: inline-flex; align-items: center; gap: 8px; }
 .site-footer > a:last-child { color: var(--saffron); font: 600 12px var(--sans); letter-spacing: 0; }
 .site-footer > a:last-child:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -1196,7 +1198,8 @@ body.is-loaded .hero-portrait { opacity: 1; transform: rotate(1.6deg); transitio
   html { scroll-padding-top: 68px; }
   .shell { width: min(var(--page), calc(100% - 38px)); }
   .header-inner { min-height: 66px; }
-  .brand { font-size: 14px; }
+  .brand-name { font-size: 14px; }
+  .brand-name small { display: none; }
   .brand-mark { width: 31px; height: 31px; }
 
   .menu-toggle {
@@ -1282,7 +1285,7 @@ body.is-loaded .hero-portrait { opacity: 1; transform: rotate(1.6deg); transitio
   .contact-links i { justify-self: end; }
   .finale-mark { margin-top: 44px; }
   .site-footer { min-height: 90px; flex-wrap: wrap; gap: 8px 12px; padding-block: 18px; font-size: 9px; }
-  .site-footer .brand { font-size: 12px; }
+  .site-footer .brand-name { font-size: 12px; }
 }
 
 @media (max-width: 460px) {

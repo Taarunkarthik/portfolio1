@@ -127,10 +127,11 @@ html.has-cursor * { cursor: none !important; }
   width: 30px;
   height: 30px;
   margin: -15px 0 0 -15px;
-  border: 1px solid rgba(33, 31, 24, 0.55);
+  border: 1px solid #fff;
+  mix-blend-mode: difference;
   transition: border-color 0.3s;
 }
-.cursor.is-hover .cursor-ring { border-color: var(--clay); }
+.cursor.is-hover .cursor-ring { border-color: #fff; }
 
 .reading-progress {
   position: fixed;
@@ -504,7 +505,8 @@ body.is-loaded .hero-portrait { opacity: 1; transform: rotate(1.6deg); transitio
   justify-content: space-between;
   gap: 24px;
 }
-.universe-head h2 { margin: 10px 0 0; font: 400 clamp(40px, 4.6vw, 62px)/1 var(--serif); letter-spacing: -0.03em; }
+.universe-head h2 { margin: 6px 0 0; font: 400 clamp(40px, 4.6vw, 62px)/1 var(--serif); letter-spacing: -0.03em; }
+.universe-head .section-kicker { margin-bottom: 0; }
 .universe-head h2 em { color: var(--olive); font-style: italic; }
 .universe-hint {
   display: flex;
@@ -801,7 +803,19 @@ body.is-loaded .hero-portrait { opacity: 1; transform: rotate(1.6deg); transitio
   animation: portrait-breathe 11s ease-in-out infinite alternate;
   transition: filter 0.55s ease;
 }
-.portrait-card:hover .portrait-source { filter: grayscale(0) sepia(0) contrast(1.02) saturate(1.06); }
+.portrait-color {
+  position: absolute;
+  inset: 0;
+  background: url('assets/portrait.jpeg') center / cover no-repeat;
+  filter: saturate(1.12);
+  opacity: 0;
+  transform-origin: 50% 30%;
+  animation: portrait-breathe 11s ease-in-out infinite alternate;
+  -webkit-mask-image: radial-gradient(circle 150px at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.9) 45%, transparent 72%);
+  mask-image: radial-gradient(circle 150px at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.9) 45%, transparent 72%);
+  transition: opacity 0.35s ease;
+}
+.portrait-card:hover .portrait-color { opacity: 1; }
 @keyframes portrait-breathe { from { transform: scale(1); } to { transform: scale(1.055); } }
 .portrait-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .portrait-stage.portrait-missing .portrait-source { display: none; }
@@ -843,7 +857,7 @@ body.is-loaded .hero-portrait { opacity: 1; transform: rotate(1.6deg); transitio
 #about .section-heading::after { content: '02'; }
 #toolkit .section-heading::after { content: '03'; }
 #journey .section-heading::after { content: '04'; }
-.universe-head::after { content: '01'; }
+.universe-head::after { top: -0.5em; font-size: clamp(54px, 5.5vw, 84px); content: '01'; }
 
 /* ---------- toolkit ---------- */
 
@@ -1063,6 +1077,11 @@ body.is-loaded .hero-portrait { opacity: 1; transform: rotate(1.6deg); transitio
   box-shadow: 10px 10px 0 rgba(33, 31, 24, 0.25);
 }
 .project-dialog::backdrop { background: rgba(20, 18, 13, 0.62); backdrop-filter: blur(3px); }
+html.dialog-open .cursor { display: none; }
+html.has-cursor .project-dialog,
+html.has-cursor .project-dialog * { cursor: auto !important; }
+html.has-cursor .project-dialog a,
+html.has-cursor .project-dialog button { cursor: pointer !important; }
 .dialog-top {
   display: flex;
   align-items: center;

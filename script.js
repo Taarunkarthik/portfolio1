@@ -1031,6 +1031,8 @@
       portraitPointer.x = event.clientX - rect.left;
       portraitPointer.y = event.clientY - rect.top;
       portraitPointer.active = true;
+      portraitStage.style.setProperty('--mx', `${portraitPointer.x}px`);
+      portraitStage.style.setProperty('--my', `${portraitPointer.y}px`);
     }, { passive: true });
     portraitStage.addEventListener('pointerleave', () => { portraitPointer.active = false; });
   }
@@ -1375,6 +1377,7 @@
       }
       if (typeof projectDialog.showModal === 'function') projectDialog.showModal();
       else projectDialog.setAttribute('open', '');
+      document.documentElement.classList.add('dialog-open');
     };
 
     $$('.panel[data-scene]').forEach((panel) => {
@@ -1383,9 +1386,16 @@
       });
     });
 
-    $('.dialog-close', projectDialog)?.addEventListener('click', () => projectDialog.close());
+    const closeProject = () => {
+      projectDialog.close();
+      document.documentElement.classList.remove('dialog-open');
+    };
+    $('.dialog-close', projectDialog)?.addEventListener('click', closeProject);
     projectDialog.addEventListener('click', (event) => {
-      if (event.target === projectDialog) projectDialog.close();
+      if (event.target === projectDialog) closeProject();
+    });
+    projectDialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('dialog-open');
     });
   }
 

@@ -428,10 +428,10 @@ body.pen-ready .step-icon path { opacity: 0; }
   width: 100%;
   margin-top: clamp(50px, 8vw, 90px);
   color: rgba(22, 22, 26, 0.06);
-  font: 400 clamp(64px, 20vw, 300px)/0.8 var(--serif);
+  font: 400 clamp(64px, 20vw, 300px)/0.95 var(--serif);
   letter-spacing: -0.04em;
   text-align: center;
-  text-indent: 0.02em;
+  text-indent: -0.02em;
   user-select: none;
 }
 .finale-mark::after {

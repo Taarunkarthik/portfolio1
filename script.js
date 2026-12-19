@@ -158,12 +158,16 @@
   const wordProgress = { name: 0, swoosh: 0 };
 
   const nameGeom = () => {
-    if (!wordCtx) return { x0: 0, width: 0 };
+    if (!wordCtx) return { x0: 0, width: 0, font: NAME_FONT };
     wordCtx.save();
     wordCtx.font = NAME_FONT;
+    const raw = wordCtx.measureText(NAME).width || 1;
+    const size = raw > 660 ? Math.floor((118 * 660) / raw) : 118;
+    const font = `700 ${size}px Caveat, cursive`;
+    wordCtx.font = font;
     const width = wordCtx.measureText(NAME).width;
     wordCtx.restore();
-    return { x0: (760 - width) / 2, width };
+    return { x0: Math.max(10, (760 - width) / 2), width, font };
   };
 
   const strokePoint = (stroke, p) => {
@@ -250,12 +254,12 @@
     const cssW = wordCanvas.width / dpr;
     wordCtx.clearRect(0, 0, cssW, wordCanvas.height / dpr);
     if (wordProgress.name > 0) {
-      const { x0, width } = nameGeom();
+      const { x0, width, font } = nameGeom();
       wordCtx.save();
       wordCtx.beginPath();
-      wordCtx.rect(x0 - 8, 0, width * wordProgress.name + 8, 300);
+      wordCtx.rect(x0 - 18, 0, width * wordProgress.name + 56, 300);
       wordCtx.clip();
-      wordCtx.font = NAME_FONT;
+      wordCtx.font = font;
       wordCtx.fillStyle = INK;
       wordCtx.textBaseline = 'alphabetic';
       wordCtx.fillText(NAME, x0, NAME_BASELINE);

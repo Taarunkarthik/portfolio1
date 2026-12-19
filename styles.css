@@ -273,7 +273,7 @@ body.loaded .scroll-cue { opacity: 1; transform: translateX(-50%); transition-de
 
 .ch {
   display: inline-block;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 0.12s ease, transform 0.12s ease;
 }
 body.pen-ready .hero-hello .ch { opacity: 0; }
 .hero-hello .ch.on { opacity: 1; }

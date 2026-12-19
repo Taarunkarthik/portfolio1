@@ -41,7 +41,7 @@
 
   const penEl = $('#pen');
   const penSvg = $('#penSvg');
-  const pen = { x: window.innerWidth + 200, y: window.innerHeight * 0.55, tx: 0, ty: 0, lift: 1, liftTarget: 1, tilt: 0, w: 0, h: 0, lastTransform: '', lastLift: -1 };
+  const pen = { x: window.innerWidth + 200, y: window.innerHeight * 0.55, tx: 0, ty: 0, lift: 1, liftTarget: 1, tilt: 0, w: 0, h: 0, lastTransform: '', lastLift: -1, lastPressed: null };
 
   const measurePen = () => {
     if (!penSvg) return;
@@ -63,8 +63,13 @@
     const lift = Math.round(pen.lift * 10) / 10;
     if (lift !== pen.lastLift) {
       pen.lastLift = lift;
-      const alpha = (0.26 - lift * 0.12).toFixed(2);
-      penSvg.style.filter = `drop-shadow(${2 + lift * 14}px ${3 + lift * 16}px ${3 + lift * 12}px rgba(22,22,26,${alpha}))`;
+      const pressed = lift < 0.5;
+      if (pressed !== pen.lastPressed) {
+        pen.lastPressed = pressed;
+        penSvg.style.filter = pressed
+          ? 'drop-shadow(2px 3px 3px rgba(22,22,26,.24))'
+          : 'drop-shadow(8px 12px 10px rgba(22,22,26,.13))';
+      }
     }
   };
 
@@ -80,8 +85,8 @@
 
   const stepPen = (dt = 1 / 60) => {
     const px = pen.x;
-    const posK = 1 - Math.pow(1 - 0.55, dt * 60);
-    const softK = 1 - Math.pow(1 - 0.18, dt * 60);
+    const posK = 1 - Math.pow(1 - 0.8, dt * 60);
+    const softK = 1 - Math.pow(1 - 0.3, dt * 60);
     pen.x = Math.abs(pen.x - pen.tx) < 0.05 ? pen.tx : lerp(pen.x, pen.tx, posK);
     pen.y = Math.abs(pen.y - pen.ty) < 0.05 ? pen.ty : lerp(pen.y, pen.ty, posK);
     pen.lift = Math.abs(pen.lift - pen.liftTarget) < 0.01 ? pen.liftTarget : lerp(pen.lift, pen.liftTarget, softK);
@@ -745,14 +750,8 @@
     } else {
       const tail = totalEnd - (maxScroll - 20 - window.scrollY) * 2.5;
       target = clamp(Math.max(window.scrollY + vh * 0.62, tail), 0, totalEnd);
-      /* keep the pen on screen: nudge the line if its tip drifts out of the band */
-      if (lastTip) {
-        const ratio = (lastTip.y - window.scrollY) / vh;
-        if (ratio < 0.36) target = clamp(target + (0.36 - ratio) * vh * 1.2, 0, totalEnd);
-        else if (ratio > 0.78) target = clamp(target - (ratio - 0.78) * vh * 1.2, 0, totalEnd);
-      }
     }
-    inkCurrent = lerp(inkCurrent, target, 1 - Math.pow(1 - 0.22, dt * 60));
+    inkCurrent = lerp(inkCurrent, target, 1 - Math.pow(1 - 0.4, dt * 60));
 
     let active = null;
     let lastDone = null;
@@ -766,15 +765,17 @@
       if (piece.progress >= 1) lastDone = piece;
     });
 
-    if (active) {
-      const tip = active.tip(active.progress);
-      lastTip = { x: tip[0], y: tip[1], kind: active.kind };
-      setPen(tip[0], tip[1] - window.scrollY, active.kind !== 'move', active.kind !== 'move');
-    } else if (lastDone) {
-      const tip = lastDone.tip(1);
-      lastTip = { x: tip[0], y: tip[1], kind: lastDone.kind };
+    const anchor = (tip, pressed, kind) => {
+      lastTip = { x: tip[0], y: tip[1], kind };
       const ratio = (tip[1] - window.scrollY) / vh;
-      if (ratio > 0.2 && ratio < 0.9) setPen(tip[0], tip[1] - window.scrollY, false);
+      const y = clamp(ratio, 0.12, 0.9) * vh;
+      setPen(tip[0], y, pressed, true);
+    };
+
+    if (active) {
+      anchor(active.tip(active.progress), active.kind !== 'move', active.kind);
+    } else if (lastDone) {
+      anchor(lastDone.tip(1), false, lastDone.kind);
     }
   };
 

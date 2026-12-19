@@ -1,12 +1,10 @@
 /* ============================================================
-   TAARUN KARTHIK · PORTFOLIO
-   Vanilla JS. No dependencies, no build step.
+   TAARUN KARTHIK · THE INK PORTFOLIO
+   One pen, one continuous line. Vanilla JS, no dependencies.
    ============================================================ */
 
 (() => {
   'use strict';
-
-  document.documentElement.classList.add('js');
 
   /* ---------- helpers ---------- */
 
@@ -14,1259 +12,937 @@
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const SVGNS = 'http://www.w3.org/2000/svg';
 
-  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let reduceMotion = motionQuery.matches;
-  motionQuery.addEventListener?.('change', (e) => { reduceMotion = e.matches; });
-
-  const desktopQuery = window.matchMedia('(min-width: 981px)');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(pointer: fine)').matches;
-  let isDesktop = desktopQuery.matches;
 
-  const P = {
-    ink: '#211f18',
-    clay: '#c34a2f',
-    olive: '#566b49',
-    saffron: '#e3b23c',
-    sage: '#c8d4b8',
-    paper: '#fbf5e6',
-    muted: '#7c7565',
-    text: '#4a4638',
+  /* ---------- ink palette ---------- */
+
+  const INKS = ['#1b2560', '#2343c4', '#ff5a36', '#1f6f54'];
+  let INK = INKS[0];
+  try {
+    const saved = localStorage.getItem('tk-ink');
+    if (saved && INKS.includes(saved)) INK = saved;
+  } catch { /* private mode */ }
+  document.documentElement.style.setProperty('--ink', INK);
+
+  /* small debug hook used by automated checks */
+  window.__inkDebug = () => ({
+    pen: { x: pen.x, y: pen.y, lift: pen.lift },
+    tip: lastTip ? { ratio: +((lastTip.y - window.scrollY) / window.innerHeight).toFixed(3), kind: lastTip.kind } : null,
+    ink: INK,
+    active: pieces.find((p) => p.progress > 0 && p.progress < 1)?.kind || null,
+    pieces: pieces.map((p) => ({ kind: p.kind, progress: +p.progress.toFixed(3) })),
+  });
+
+  /* ---------- pen ---------- */
+
+  const penEl = $('#pen');
+  const penSvg = $('#penSvg');
+  const pen = { x: window.innerWidth + 200, y: window.innerHeight * 0.55, tx: 0, ty: 0, lift: 1, liftTarget: 1, tilt: 0, w: 0, h: 0 };
+
+  const measurePen = () => {
+    if (!penSvg) return;
+    const r = penSvg.getBoundingClientRect();
+    pen.w = r.width;
+    pen.h = r.height;
   };
 
-  /* ---------- local time ---------- */
+  const placePen = () => {
+    if (!penEl || !pen.w) return;
+    penEl.style.transform = `translate(${pen.x - pen.w / 2}px, ${pen.y - pen.h}px) rotate(${32 + pen.tilt}deg)`;
+    const alpha = (0.26 - pen.lift * 0.12).toFixed(2);
+    penSvg.style.filter = `drop-shadow(${2 + pen.lift * 14}px ${3 + pen.lift * 16}px ${3 + pen.lift * 12}px rgba(22,22,26,${alpha}))`;
+  };
 
-  const timeEl = $('#localTime');
-  const renderTime = () => {
-    if (!timeEl) return;
-    try {
-      const time = new Intl.DateTimeFormat('en-IN', {
-        hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata',
-      }).format(new Date());
-      timeEl.textContent = `· ${time} IST`;
-    } catch {
-      timeEl.textContent = '';
+  const setPen = (x, y, pressed, exact = false) => {
+    pen.tx = x;
+    pen.ty = y;
+    pen.liftTarget = pressed ? 0 : 1;
+    if (exact) {
+      pen.x = x;
+      pen.y = y;
     }
   };
-  renderTime();
-  window.setInterval(renderTime, 30000);
 
-  /* ---------- opening sequence ---------- */
-
-  const intro = $('#intro');
-  let introDone = false;
-
-  const revealHero = () => document.body.classList.add('is-loaded');
-
-  const closeIntro = () => {
-    if (introDone) return;
-    introDone = true;
-    document.body.classList.remove('intro-visible', 'intro-lock');
-    revealHero();
-    if (!intro) return;
-    intro.classList.add('leaving');
-    window.setTimeout(() => intro.remove(), 1200);
-  };
-
-  const initIntro = () => {
-    let seen = false;
-    try { seen = sessionStorage.getItem('tk-intro') === '1'; } catch { /* private mode */ }
-    if (!intro || reduceMotion || seen || location.hash) {
-      if (intro) intro.remove();
-      revealHero();
-      return;
-    }
-
-    document.body.classList.add('intro-visible', 'intro-lock');
-
-    const bar = $('#introBar');
-    const count = $('#introCount');
-    const started = performance.now();
-    const DURATION = 3400;
-
-    const step = (now) => {
-      if (introDone) return;
-      const p = clamp((now - started) / DURATION, 0, 1);
-      if (bar) bar.style.transform = `scaleX(${p})`;
-      if (count) count.textContent = String(Math.round(p * 100)).padStart(3, '0');
-      if (p < 1) requestAnimationFrame(step);
-      else closeIntro();
-    };
-    requestAnimationFrame(step);
-
-    try { sessionStorage.setItem('tk-intro', '1'); } catch { /* private mode */ }
-    ['click', 'keydown', 'wheel', 'touchstart'].forEach((type) => {
-      window.addEventListener(type, closeIntro, { once: true, passive: true });
-    });
-  };
-  initIntro();
-
-  /* ---------- header, nav, progress ---------- */
-
-  const header = $('#siteHeader');
-  const progress = $('#readingProgress');
-  const menuButton = $('.menu-toggle');
-  const nav = $('#mainNav');
-
-  const updateProgress = () => {
-    const range = document.documentElement.scrollHeight - window.innerHeight;
-    const amount = range > 0 ? window.scrollY / range : 0;
-    if (progress) progress.style.transform = `scaleX(${clamp(amount, 0, 1)})`;
-    if (header) header.classList.toggle('scrolled', window.scrollY > 24);
-  };
-  window.addEventListener('scroll', updateProgress, { passive: true });
-  updateProgress();
-
-  if (menuButton && nav) {
-    const closeMenu = () => {
-      menuButton.setAttribute('aria-expanded', 'false');
-      menuButton.setAttribute('aria-label', 'Open navigation');
-      nav.classList.remove('open');
-    };
-    menuButton.addEventListener('click', () => {
-      const willOpen = menuButton.getAttribute('aria-expanded') !== 'true';
-      menuButton.setAttribute('aria-expanded', String(willOpen));
-      menuButton.setAttribute('aria-label', willOpen ? 'Close navigation' : 'Open navigation');
-      nav.classList.toggle('open', willOpen);
-    });
-    nav.querySelectorAll('a[href^="#"]').forEach((link) => link.addEventListener('click', closeMenu));
-    document.addEventListener('click', (event) => {
-      if (nav.classList.contains('open') && !nav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
-    });
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
-  }
-
-  const navLinks = $$('.main-nav a[href^="#"]');
-  const navSections = navLinks.map((link) => $(link.getAttribute('href'))).filter(Boolean);
-  if ('IntersectionObserver' in window && navSections.length) {
-    const navObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach((link) => {
-          if (link.getAttribute('href') === `#${entry.target.id}`) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        });
-      });
-    }, { rootMargin: '-28% 0px -62% 0px', threshold: 0 });
-    navSections.forEach((section) => navObserver.observe(section));
-  }
-
-  /* ---------- reveal on scroll ---------- */
-
-  const revealEls = $$('[data-reveal]');
-  if ('IntersectionObserver' in window && !reduceMotion) {
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('in-view');
-        revealObserver.unobserve(entry.target);
-      });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
-    revealEls.forEach((el) => revealObserver.observe(el));
-  } else {
-    revealEls.forEach((el) => el.classList.add('in-view'));
-  }
-
-  /* ---------- custom cursor ---------- */
-
-  let updateCursor = () => {};
-  const cursor = $('#cursor');
-  if (cursor && finePointer && !reduceMotion) {
-    document.documentElement.classList.add('has-cursor');
-    const dot = $('.cursor-dot', cursor);
-    const ring = $('.cursor-ring', cursor);
-    let mx = window.innerWidth / 2;
-    let my = window.innerHeight / 2;
-    let rx = mx;
-    let ry = my;
-    let hovering = false;
-
-    window.addEventListener('pointermove', (event) => {
-      mx = event.clientX;
-      my = event.clientY;
-      if (dot) dot.style.transform = `translate(${mx}px, ${my}px)`;
-    }, { passive: true });
-
-    document.addEventListener('pointerover', (event) => {
-      hovering = Boolean(event.target.closest('a, button, .panel, .recent-row, .journey-entry'));
-      cursor.classList.toggle('is-hover', hovering);
-    });
-
-    updateCursor = () => {
-      rx = lerp(rx, mx, 0.16);
-      ry = lerp(ry, my, 0.16);
-      if (ring) ring.style.transform = `translate(${rx}px, ${ry}px) scale(${hovering ? 1.9 : 1})`;
-    };
-  }
-
-  /* ---------- canvas engine ---------- */
-
-  const canvases = [];
-
-  const registerCanvas = (canvas, draw) => {
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const item = { canvas, ctx, draw, visible: false, w: 0, h: 0, drawn: false };
-
-    const size = () => {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-      item.w = rect.width;
-      item.h = rect.height;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      item.drawn = false;
-    };
-    size();
-
-    if ('ResizeObserver' in window) new ResizeObserver(size).observe(canvas);
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        item.visible = entries[0].isIntersecting;
-      }, { rootMargin: '120px' }).observe(canvas);
-    } else {
-      item.visible = true;
-    }
-
-    canvases.push(item);
-  };
-
-  /* ---------- drawing primitives ---------- */
-
-  const roundRect = (ctx, x, y, w, h, r) => {
-    const radius = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + radius, y);
-    ctx.arcTo(x + w, y, x + w, y + h, radius);
-    ctx.arcTo(x + w, y + h, x, y + h, radius);
-    ctx.arcTo(x, y + h, x, y, radius);
-    ctx.arcTo(x, y, x + w, y, radius);
-    ctx.closePath();
-  };
-
-  const setFont = (ctx, size, family = 'mono', weight = 500) => {
-    const stack = family === 'serif'
-      ? '"DM Serif Display", Georgia, serif'
-      : family === 'sans'
-        ? '"DM Sans", Arial, sans-serif'
-        : '"IBM Plex Mono", monospace';
-    ctx.font = `${weight} ${size}px ${stack}`;
-  };
-
-  const label = (ctx, text, x, y, opts = {}) => {
-    const { size = 9, color = P.muted, align = 'left', family = 'mono', weight = 500 } = opts;
-    ctx.save();
-    setFont(ctx, size, family, weight);
-    ctx.fillStyle = color;
-    ctx.textAlign = align;
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, x, y);
-    ctx.restore();
-  };
-
-  const bar = (ctx, x, y, w, h, color) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, Math.max(0, w), h);
-  };
-
-  const brackets = (ctx, w, h, m = 13, len = 16, color = 'rgba(33,31,24,.4)') => {
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]].forEach(([x, y, dx, dy]) => {
-      ctx.beginPath();
-      ctx.moveTo(x, y + dy * len);
-      ctx.lineTo(x, y);
-      ctx.lineTo(x + dx * len, y);
-      ctx.stroke();
-    });
-    ctx.restore();
-  };
-
-  const dotGrid = (ctx, w, h, gap = 26, color = 'rgba(33,31,24,.09)') => {
-    ctx.save();
-    ctx.fillStyle = color;
-    for (let y = gap; y < h; y += gap) {
-      for (let x = gap; x < w; x += gap) ctx.fillRect(x, y, 1.1, 1.1);
-    }
-    ctx.restore();
-  };
-
-  const paperCard = (ctx, x, y, w, h, fill = P.paper, shadow = 'rgba(33,31,24,.14)') => {
-    ctx.save();
-    ctx.fillStyle = shadow;
-    ctx.fillRect(x + 4, y + 4, w, h);
-    ctx.fillStyle = fill;
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = P.ink;
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-    ctx.restore();
-  };
-
-  const mulberry32 = (seed) => () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  const stepPen = (dt = 1 / 60) => {
+    const px = pen.x;
+    const posK = 1 - Math.pow(1 - 0.55, dt * 60);
+    const softK = 1 - Math.pow(1 - 0.18, dt * 60);
+    pen.x = lerp(pen.x, pen.tx, posK);
+    pen.y = lerp(pen.y, pen.ty, posK);
+    pen.lift = lerp(pen.lift, pen.liftTarget, softK);
+    pen.tilt = lerp(pen.tilt, clamp((pen.x - px) * 2.4, -9, 9), softK);
+    placePen();
   };
 
   /* ============================================================
-     SCENE 01 · JARVIS RECRUIT AI
+     THE WORD "portfolio" · nib handwriting on canvas
      ============================================================ */
 
-  const drawJarvis = (ctx, w, h, t) => {
-    dotGrid(ctx, w, h);
-    const ct = t % 10;
-    const pad = 14;
+  const wordCanvas = $('#wordCanvas');
+  const wordCtx = wordCanvas ? wordCanvas.getContext('2d') : null;
 
-    /* resume document */
-    const dx = w * 0.07;
-    const dy = h * 0.13;
-    const dw = w * 0.31;
-    const dh = h * 0.74;
-    paperCard(ctx, dx, dy, dw, dh);
-    label(ctx, 'CANDIDATE_042.PDF', dx + 10, dy + 14, { size: 8 });
+  const NAME = 'taarun karthik';
+  const NAME_FONT = '700 118px Caveat, cursive';
+  const NAME_BASELINE = 196;
 
-    ctx.strokeStyle = P.ink;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(dx + 10.5, dy + 26.5, 20, 20);
-    ctx.fillStyle = P.sage;
-    ctx.fillRect(dx + 11, dy + 27, 19, 19);
-    bar(ctx, dx + 37, dy + 31, dw - 52, 3.5, 'rgba(33,31,24,.5)');
-    bar(ctx, dx + 37, dy + 39, dw * 0.45, 3, 'rgba(33,31,24,.25)');
-
-    for (let i = 0; i < 9; i += 1) {
-      const y = dy + 60 + i * ((dh - 76) / 9);
-      const len = (0.4 + 0.55 * Math.abs(Math.sin(i * 12.9898))) * (dw - 24);
-      bar(ctx, dx + 12, y, len, 3, 'rgba(33,31,24,.18)');
-    }
-
-    /* scan beam */
-    const scan = (ct / 3.2) % 1;
-    const scanY = dy + 24 + scan * (dh - 46);
-    const beam = ctx.createLinearGradient(0, scanY - 24, 0, scanY + 6);
-    beam.addColorStop(0, 'rgba(227,178,60,0)');
-    beam.addColorStop(0.8, 'rgba(227,178,60,.2)');
-    beam.addColorStop(1, 'rgba(227,178,60,.34)');
-    ctx.fillStyle = beam;
-    ctx.fillRect(dx, scanY - 24, dw, 30);
-    bar(ctx, dx, scanY, dw, 1.2, P.clay);
-
-    /* keyword chips */
-    ['PYTHON', 'FASTAPI', 'REACT'].forEach((word, i) => {
-      const y = dy + 70 + i * 26;
-      const on = scanY > y - 4 && scanY < y + 30;
-      ctx.save();
-      ctx.globalAlpha = on ? 1 : 0.35;
-      ctx.strokeStyle = on ? P.clay : P.ink;
-      ctx.lineWidth = 1;
-      roundRect(ctx, dx + dw - 66, y - 7, 54, 14, 7);
-      ctx.stroke();
-      label(ctx, word, dx + dw - 39, y + 0.5, { size: 6.5, color: on ? P.clay : P.muted, align: 'center' });
-      ctx.restore();
-    });
-
-    /* interview bubbles */
-    const bx = w * 0.5;
-    const bw = w * 0.41;
-    const bubbles = [
-      { y: h * 0.14, hh: h * 0.13, fill: P.paper, tag: 'INTERVIEWER', lines: 2 },
-      { y: h * 0.33, hh: h * 0.15, fill: P.sage, tag: 'CANDIDATE', lines: 3 },
-      { y: h * 0.54, hh: h * 0.12, fill: P.paper, tag: 'INTERVIEWER', lines: 2 },
-    ];
-    bubbles.forEach((bubble, i) => {
-      const inA = clamp((ct - (0.8 + i * 1.15)) / 0.5, 0, 1);
-      const outA = 1 - clamp((ct - 7.6) / 0.6, 0, 1);
-      const alpha = inA * outA;
-      if (alpha <= 0) return;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.translate(0, (1 - inA) * 12);
-      roundRect(ctx, bx, bubble.y, bw, bubble.hh, 7);
-      ctx.fillStyle = bubble.fill;
-      ctx.fill();
-      ctx.strokeStyle = P.ink;
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-      label(ctx, bubble.tag, bx + 10, bubble.y + 13, { size: 6.5, color: P.clay });
-      for (let l = 0; l < bubble.lines; l += 1) {
-        bar(ctx, bx + 10, bubble.y + 25 + l * 9, bw * (0.62 - l * 0.14), 3, 'rgba(33,31,24,.28)');
-      }
-      ctx.restore();
-    });
-
-    /* match gauge */
-    const cx = w * 0.8;
-    const cy = h * 0.8;
-    const r = Math.min(w, h) * 0.075;
-    ctx.save();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(33,31,24,.14)';
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = P.clay;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.86 * clamp(ct / 5, 0, 1));
-    ctx.stroke();
-    ctx.restore();
-    label(ctx, '86', cx, cy - 2, { size: 17, color: P.ink, align: 'center', family: 'serif' });
-    label(ctx, 'MATCH', cx, cy + 13, { size: 6.5, align: 'center' });
-
-    /* HUD */
-    brackets(ctx, w, h);
-    label(ctx, 'FIG. 01 / CANDIDATE REVIEW', pad, h - 20, { size: 7.5 });
-    if (Math.floor(t * 1.6) % 2 === 0) {
-      ctx.fillStyle = P.clay;
-      ctx.beginPath();
-      ctx.arc(w - pad - 26, 20, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    label(ctx, 'REC', w - pad, 20, { size: 7.5, color: P.clay, align: 'right' });
-  };
-
-  /* ============================================================
-     SCENE 02 · BLASTRADIUS
-     ============================================================ */
-
-  const drawBlast = (ctx, w, h, t) => {
-    dotGrid(ctx, w, h, 24, 'rgba(33,31,24,.07)');
-
-    const nodes = [
-      [0.12, 0.52], [0.3, 0.28], [0.28, 0.52], [0.3, 0.76],
-      [0.48, 0.16], [0.47, 0.4], [0.49, 0.6], [0.46, 0.84],
-      [0.66, 0.26], [0.68, 0.48], [0.66, 0.72],
-      [0.84, 0.36], [0.86, 0.6],
-    ];
-    const edges = [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [2, 5], [2, 6], [3, 6], [3, 7], [5, 8], [6, 9], [7, 10], [8, 11], [9, 12], [8, 9], [9, 10]];
-
-    const dist = nodes.map(() => Infinity);
-    dist[0] = 0;
-    for (let pass = 0; pass < nodes.length; pass += 1) {
-      edges.forEach(([a, b]) => {
-        if (dist[a] + 1 < dist[b]) dist[b] = dist[a] + 1;
-        if (dist[b] + 1 < dist[a]) dist[a] = dist[b] + 1;
-      });
-    }
-    const maxDepth = Math.max(...dist.filter(Number.isFinite));
-    const cycle = t % 7;
-    const wave = clamp(cycle / 4.2, 0, 1) * (maxDepth + 1.6);
-
-    const px = (n) => n[0] * w;
-    const py = (n) => n[1] * h;
-
-    if (cycle < 5.2) {
-      const rp = cycle / 5.2;
-      ctx.save();
-      ctx.strokeStyle = `rgba(195,74,47,${0.32 * (1 - rp)})`;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(px(nodes[0]), py(nodes[0]), rp * w * 0.85, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    edges.forEach(([a, b]) => {
-      const depth = Math.max(dist[a], dist[b]);
-      const on = clamp(wave - depth, 0, 1);
-      if (on <= 0) return;
-      const x1 = px(nodes[a]);
-      const y1 = py(nodes[a]);
-      const x2 = px(nodes[b]);
-      const y2 = py(nodes[b]);
-      ctx.save();
-      ctx.strokeStyle = on >= 1 ? 'rgba(195,74,47,.48)' : 'rgba(33,31,24,.28)';
-      ctx.lineWidth = on >= 1 ? 1.4 : 1;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.quadraticCurveTo((x1 + x2) / 2 + Math.sin(a * 3 + b) * 10, (y1 + y2) / 2 + Math.cos(a + b * 2) * 8, x2, y2);
-      ctx.stroke();
-      ctx.restore();
-    });
-
-    nodes.forEach((node, i) => {
-      const depth = dist[i];
-      const since = wave - depth;
-      const pop = since >= 0 ? Math.exp(-since * 1.8) : 0;
-      const root = i === 0;
-      const base = root ? 7 : 4.6;
-      const radius = base * (1 + 0.7 * pop);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(px(node), py(node), radius, 0, Math.PI * 2);
-      ctx.fillStyle = root ? P.clay : since >= 0 ? P.saffron : P.paper;
-      ctx.fill();
-      ctx.strokeStyle = root ? P.ink : 'rgba(33,31,24,.55)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      if (root) {
-        ctx.strokeStyle = 'rgba(195,74,47,.5)';
-        ctx.beginPath();
-        ctx.arc(px(node), py(node), radius + 5 + Math.sin(t * 3) * 1.5, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
-    });
-
-    label(ctx, 'app.ts', px(nodes[0]) - 8, py(nodes[0]) + 20, { size: 7, color: P.clay });
-    label(ctx, 'auth.ts', px(nodes[5]) + 8, py(nodes[5]) - 10, { size: 7 });
-    label(ctx, 'db.ts', px(nodes[9]) + 8, py(nodes[9]) - 10, { size: 7 });
-
-    brackets(ctx, w, h);
-    label(ctx, 'FIG. 02 / DEPENDENCY BLAST', 14, h - 20, { size: 7.5 });
-    label(ctx, `DEPTH ${maxDepth}`, w - 14, 20, { size: 7.5, align: 'right' });
-  };
-
-  /* ============================================================
-     SCENE 03 · PRIVACYSHIELD
-     ============================================================ */
-
-  const drawPrivacy = (ctx, w, h, t) => {
-    dotGrid(ctx, w, h);
-    const ct = t % 9;
-
-    const cardX = w * 0.09;
-    const cardY = h * 0.14;
-    const cardW = w * 0.82;
-    const cardH = h * 0.68;
-    paperCard(ctx, cardX, cardY, cardW, cardH);
-    label(ctx, 'PUBLIC.PATIENTS / SECURITY BARRIER VIEW', cardX + 14, cardY + 16, { size: 7.5 });
-
-    const cols = ['NAME', 'EMAIL', 'IDENTIFIER'];
-    const colX = cols.map((_, i) => cardX + 16 + (i * (cardW - 32)) / 3);
-    cols.forEach((col, i) => label(ctx, col, colX[i], cardY + 38, { size: 7, color: P.clay }));
-
-    const rows = 5;
-    const rowH = (cardH - 60) / rows;
-    const sensitive = [1, 3, 4];
-    const scanX = cardX + 10 + ((ct / 5) % 1) * (cardW - 20);
-
-    for (let r = 0; r < rows; r += 1) {
-      const y = cardY + 56 + r * rowH;
-      ctx.strokeStyle = 'rgba(33,31,24,.14)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(cardX + 12, y);
-      ctx.lineTo(cardX + cardW - 12, y);
-      ctx.stroke();
-
-      for (let c = 0; c < 3; c += 1) {
-        const cellX = colX[c];
-        const valW = (cardW - 32) / 3 - 18;
-        const isSensitive = sensitive.includes(r) && c !== 0;
-        const detected = isSensitive && scanX > cellX + 8;
-        const maskProgress = detected ? clamp((scanX - (cellX + 8)) / 34, 0, 1) : 0;
-
-        bar(ctx, cellX, y + rowH / 2 - 3, valW, 6, isSensitive ? 'rgba(195,74,47,.45)' : 'rgba(33,31,24,.3)');
-
-        if (maskProgress > 0) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(cellX, y + rowH / 2 - 6, valW * maskProgress, 12);
-          ctx.clip();
-          bar(ctx, cellX, y + rowH / 2 - 4, valW, 8, P.ink);
-          ctx.strokeStyle = 'rgba(251,245,230,.28)';
-          for (let sx = cellX - 10; sx < cellX + valW; sx += 7) {
-            ctx.beginPath();
-            ctx.moveTo(sx, y + rowH / 2 + 4);
-            ctx.lineTo(sx + 8, y + rowH / 2 - 4);
-            ctx.stroke();
-          }
-          if (maskProgress > 0.6) label(ctx, 'MASKED', cellX + 6, y + rowH / 2, { size: 6, color: P.paper });
-          ctx.restore();
-        }
+  const catmull = (points, step = 1.3) => {
+    if (points.length < 2) return points.slice();
+    const pts = [points[0], ...points, points[points.length - 1]];
+    const out = [];
+    for (let i = 1; i < pts.length - 2; i += 1) {
+      const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2];
+      const dist = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      const steps = Math.max(2, Math.ceil(dist / step));
+      for (let s = 0; s < steps; s += 1) {
+        const t = s / steps;
+        const t2 = t * t;
+        const t3 = t2 * t;
+        out.push([
+          0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+          0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
+        ]);
       }
     }
-
-    ctx.fillStyle = 'rgba(227,178,60,.14)';
-    ctx.fillRect(scanX - 12, cardY + 24, 24, cardH - 40);
-    bar(ctx, scanX, cardY + 24, 1.4, cardH - 40, P.clay);
-
-    const stampAlpha = clamp((ct - 6.2) / 0.4, 0, 1) * (1 - clamp((ct - 8.2) / 0.5, 0, 1));
-    if (stampAlpha > 0) {
-      ctx.save();
-      ctx.globalAlpha = stampAlpha;
-      ctx.translate(w * 0.7, h * 0.78);
-      ctx.rotate(-0.12);
-      ctx.strokeStyle = P.olive;
-      ctx.lineWidth = 2;
-      roundRect(ctx, -64, -20, 128, 40, 3);
-      ctx.stroke();
-      label(ctx, 'HUMAN APPROVED', 0, 0, { size: 11, color: P.olive, align: 'center', weight: 600 });
-      ctx.restore();
-    }
-
-    brackets(ctx, w, h);
-    label(ctx, 'FIG. 03 / MASKING VIEW', 14, h - 20, { size: 7.5 });
-    label(ctx, '3 FIELDS', w - 14, 20, { size: 7.5, align: 'right' });
+    out.push(points[points.length - 1]);
+    return out;
   };
 
-  /* ============================================================
-     SCENE 04 · DERGSQL
-     ============================================================ */
-
-  const drawDerg = (ctx, w, h, t) => {
-    dotGrid(ctx, w, h, 22, 'rgba(33,31,24,.07)');
-
-    /* map blocks */
-    const rand = mulberry32(11);
-    for (let i = 0; i < 9; i += 1) {
-      const bw = w * (0.06 + rand() * 0.1);
-      const bh = h * (0.06 + rand() * 0.12);
-      const bx = w * (0.08 + rand() * 0.76);
-      const by = h * (0.12 + rand() * 0.66);
-      ctx.fillStyle = 'rgba(33,31,24,.045)';
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeStyle = 'rgba(33,31,24,.12)';
-      ctx.strokeRect(bx + 0.5, by + 0.5, bw, bh);
-    }
-
-    /* roads */
-    const roads = [
-      [[0.04, 0.7], [0.28, 0.56], [0.5, 0.62], [0.74, 0.46], [0.96, 0.52]],
-      [[0.08, 0.24], [0.34, 0.3], [0.56, 0.27], [0.8, 0.36], [0.93, 0.3]],
-      [[0.2, 0.04], [0.27, 0.3], [0.3, 0.56], [0.25, 0.94]],
-      [[0.62, 0.04], [0.58, 0.3], [0.56, 0.62], [0.62, 0.94]],
-    ];
-    roads.forEach((road) => {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(33,31,24,.1)';
-      ctx.lineWidth = 14;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      road.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x * w, y * h) : ctx.lineTo(x * w, y * h)));
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(33,31,24,.28)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([5, 6]);
-      ctx.stroke();
-      ctx.restore();
-    });
-
-    /* incidents */
-    [[0.56, 0.27], [0.3, 0.56]].forEach(([ix, iy], i) => {
-      const phase = (t * 0.8 + i * 0.5) % 1;
-      ctx.save();
-      ctx.strokeStyle = `rgba(195,74,47,${0.45 * (1 - phase)})`;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(ix * w, iy * h, 8 + phase * 22, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-      ctx.fillStyle = P.clay;
-      ctx.beginPath();
-      ctx.moveTo(ix * w, iy * h - 6);
-      ctx.lineTo(ix * w + 5.5, iy * h + 4);
-      ctx.lineTo(ix * w - 5.5, iy * h + 4);
-      ctx.closePath();
-      ctx.fill();
-      label(ctx, 'INCIDENT', ix * w + 10, iy * h - 2, { size: 6.5, color: P.clay });
-    });
-
-    /* route */
-    const route = [[0.08, 0.76], [0.24, 0.6], [0.4, 0.66], [0.52, 0.52], [0.68, 0.4], [0.82, 0.44], [0.92, 0.36]];
+  const buildStroke = (points, nibWidth) => {
+    const samples = catmull(points);
     const segs = [];
     let total = 0;
-    for (let i = 0; i < route.length - 1; i += 1) {
-      const a = route[i];
-      const b = route[i + 1];
-      const len = Math.hypot((b[0] - a[0]) * w, (b[1] - a[1]) * h);
-      segs.push({ a, b, len });
-      total += len;
+    for (let i = 0; i < samples.length - 1; i += 1) {
+      const a = samples[i];
+      const b = samples[i + 1];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < 0.0001) continue;
+      let turn = 0;
+      if (i > 0) {
+        const p = samples[i - 1];
+        const a1 = Math.atan2(a[1] - p[1], a[0] - p[0]);
+        const a2 = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        let diff = a2 - a1;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        turn = Math.abs(diff);
+      }
+      const cost = len * (1 + turn * 9);
+      segs.push({ a, b, len, cost, start: total });
+      total += cost;
     }
-    const cycle = t % 7;
-    const drawP = clamp(cycle / 4.5, 0, 1);
-    const eased = 1 - Math.pow(1 - drawP, 3);
+    return { segs, total, nib: nibWidth / 2 };
+  };
+
+  const swooshStroke = buildStroke([[64, 236], [150, 254], [300, 260], [460, 258], [600, 248], [690, 228], [716, 204]], 5);
+
+  const wordProgress = { name: 0, swoosh: 0 };
+
+  const nameGeom = () => {
+    if (!wordCtx) return { x0: 0, width: 0 };
+    wordCtx.save();
+    wordCtx.font = NAME_FONT;
+    const width = wordCtx.measureText(NAME).width;
+    wordCtx.restore();
+    return { x0: (760 - width) / 2, width };
+  };
+
+  const strokePoint = (stroke, p) => {
+    const target = stroke.total * clamp(p, 0, 1);
+    for (const seg of stroke.segs) {
+      if (seg.start + seg.cost >= target) {
+        const f = seg.cost ? (target - seg.start) / seg.cost : 0;
+        return [lerp(seg.a[0], seg.b[0], f), lerp(seg.a[1], seg.b[1], f)];
+      }
+    }
+    const last = stroke.segs[stroke.segs.length - 1];
+    return last ? last.b : [0, 0];
+  };
+
+  const drawStroke = (ctx, stroke, p) => {
+    if (p <= 0) return;
+    const target = stroke.total * clamp(p, 0, 1);
+    const nib = stroke.nib;
+    const nx = nib * Math.cos(-Math.PI / 4);
+    const ny = nib * Math.sin(-Math.PI / 4);
 
     ctx.save();
-    ctx.strokeStyle = P.olive;
-    ctx.lineWidth = 2.4;
-    ctx.lineJoin = 'round';
+    ctx.fillStyle = INK;
+    ctx.strokeStyle = INK;
+
+    for (const seg of stroke.segs) {
+      if (seg.start >= target) break;
+      const f = clamp((target - seg.start) / seg.cost, 0, 1);
+      const bx = lerp(seg.a[0], seg.b[0], f);
+      const by = lerp(seg.a[1], seg.b[1], f);
+      ctx.beginPath();
+      ctx.moveTo(seg.a[0] + nx, seg.a[1] + ny);
+      ctx.lineTo(bx + nx, by + ny);
+      ctx.lineTo(bx - nx, by - ny);
+      ctx.lineTo(seg.a[0] - nx, seg.a[1] - ny);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    /* hairline so thin strokes never vanish */
+    ctx.lineWidth = 1.6;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    let remaining = total * eased;
-    route.forEach(([x, y], i) => {
-      if (i === 0) { ctx.moveTo(x * w, y * h); return; }
-      const seg = segs[i - 1];
-      if (remaining <= 0) return;
-      const part = Math.min(1, remaining / seg.len);
-      ctx.lineTo((seg.a[0] + (seg.b[0] - seg.a[0]) * part) * w, (seg.a[1] + (seg.b[1] - seg.a[1]) * part) * h);
-      remaining -= seg.len;
-    });
+    let first = true;
+    for (const seg of stroke.segs) {
+      if (seg.start >= target) break;
+      const f = clamp((target - seg.start) / seg.cost, 0, 1);
+      if (first) { ctx.moveTo(seg.a[0], seg.a[1]); first = false; }
+      ctx.lineTo(lerp(seg.a[0], seg.b[0], f), lerp(seg.a[1], seg.b[1], f));
+    }
     ctx.stroke();
-    ctx.restore();
 
-    /* vehicle */
-    const target = total * eased;
-    let walked = 0;
-    for (const seg of segs) {
-      if (target <= walked + seg.len) {
-        const p = (target - walked) / seg.len;
-        const vx = (seg.a[0] + (seg.b[0] - seg.a[0]) * p) * w;
-        const vy = (seg.a[1] + (seg.b[1] - seg.a[1]) * p) * h;
-        ctx.fillStyle = P.saffron;
-        ctx.strokeStyle = P.ink;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(vx, vy, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        break;
-      }
-      walked += seg.len;
-    }
-
-    label(ctx, 'A', route[0][0] * w - 4, route[0][1] * h + 16, { size: 9, color: P.olive, weight: 600 });
-    label(ctx, 'B', route[route.length - 1][0] * w - 2, route[route.length - 1][1] * h - 12, { size: 9, color: P.olive, weight: 600 });
-    label(ctx, 'REROUTED', w * 0.66, h * 0.66, { size: 7, color: P.olive });
-
-    brackets(ctx, w, h);
-    label(ctx, 'FIG. 04 / EMERGENCY ROUTE', 14, h - 20, { size: 7.5 });
-    label(ctx, 'DIJKSTRA', w - 14, 20, { size: 7.5, align: 'right' });
-  };
-
-  /* ============================================================
-     SCENE 05 · CLOUD REMOVAL
-     ============================================================ */
-
-  const drawCloud = (ctx, w, h, t) => {
-    const ct = t % 8;
-    const gx = w * 0.08;
-    const gy = h * 0.16;
-    const gw = w * 0.84;
-    const gh = h * 0.64;
-    const rand = mulberry32(5);
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(gx, gy, gw, gh);
-    ctx.clip();
-
-    /* restored landscape */
-    const sky = ctx.createLinearGradient(0, gy, 0, gy + gh);
-    sky.addColorStop(0, '#ece4cf');
-    sky.addColorStop(1, '#ddd2b8');
-    ctx.fillStyle = sky;
-    ctx.fillRect(gx, gy, gw, gh);
-    ctx.fillStyle = 'rgba(227,178,60,.75)';
-    ctx.beginPath();
-    ctx.arc(gx + gw * 0.74, gy + gh * 0.24, Math.min(w, h) * 0.06, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(86,107,73,.55)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(gx, gy + gh * 0.62);
-    ctx.lineTo(gx + gw * 0.22, gy + gh * 0.4);
-    ctx.lineTo(gx + gw * 0.4, gy + gh * 0.6);
-    ctx.lineTo(gx + gw * 0.6, gy + gh * 0.36);
-    ctx.lineTo(gx + gw * 0.82, gy + gh * 0.58);
-    ctx.lineTo(gx + gw, gy + gh * 0.42);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(86,107,73,.28)';
-    ctx.fillRect(gx, gy + gh * 0.62, gw, gh * 0.38);
-
-    /* grid */
-    ctx.strokeStyle = 'rgba(251,245,230,.35)';
-    ctx.lineWidth = 1;
-    for (let x = gx; x < gx + gw; x += 34) {
+    /* ink pools at the start and (once finished) the end */
+    const start = stroke.segs[0];
+    if (start) {
       ctx.beginPath();
-      ctx.moveTo(x, gy);
-      ctx.lineTo(x, gy + gh);
-      ctx.stroke();
-    }
-    for (let y = gy; y < gy + gh; y += 34) {
-      ctx.beginPath();
-      ctx.moveTo(gx, y);
-      ctx.lineTo(gx + gw, y);
-      ctx.stroke();
-    }
-
-    /* clouds on the left of the divider */
-    const divider = gx + gw * (0.2 + 0.55 * clamp(ct / 5, 0, 1));
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(gx, gy, divider - gx, gh);
-    ctx.clip();
-    for (let i = 0; i < 12; i += 1) {
-      const cx = gx + rand() * gw + Math.sin(t * 0.3 + i) * 6;
-      const cy = gy + rand() * gh;
-      const size = 18 + rand() * 38;
-      for (let p = 0; p < 4; p += 1) {
-        ctx.fillStyle = `rgba(120,112,96,${0.16 + rand() * 0.14})`;
-        ctx.beginPath();
-        ctx.arc(cx + (rand() - 0.5) * size, cy + (rand() - 0.5) * size * 0.5, size * (0.4 + rand() * 0.4), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-
-    /* divider */
-    bar(ctx, divider, gy, 1.6, gh, P.clay);
-    ctx.fillStyle = P.clay;
-    ctx.beginPath();
-    ctx.moveTo(divider, gy + gh / 2 - 8);
-    ctx.lineTo(divider - 6, gy + gh / 2);
-    ctx.lineTo(divider, gy + gh / 2 + 8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(divider, gy + gh / 2 - 8);
-    ctx.lineTo(divider + 6, gy + gh / 2);
-    ctx.lineTo(divider, gy + gh / 2 + 8);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore();
-
-    ctx.strokeStyle = P.ink;
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(gx + 0.5, gy + 0.5, gw, gh);
-
-    label(ctx, 'INPUT / CLOUDED', gx, gy + gh + 20, { size: 7.5 });
-    label(ctx, 'OUTPUT / RESTORED', gx + gw, gy + gh + 20, { size: 7.5, color: P.olive, align: 'right' });
-    brackets(ctx, w, h);
-    label(ctx, 'FIG. 05 / U-NET', 14, h - 20, { size: 7.5 });
-  };
-
-  /* ============================================================
-     SCENE 06 · EXIT CODE 0
-     ============================================================ */
-
-  const drawExit = (ctx, w, h, t) => {
-    const ct = t % 12;
-    dotGrid(ctx, w, h);
-
-    const tx = w * 0.07;
-    const ty = h * 0.1;
-    const tw = w * 0.86;
-    const th = h * 0.8;
-
-    ctx.save();
-    ctx.fillStyle = P.ink;
-    roundRect(ctx, tx, ty, tw, th, 8);
-    ctx.fill();
-
-    ctx.save();
-    roundRect(ctx, tx, ty, tw, th, 8);
-    ctx.clip();
-
-    bar(ctx, tx, ty, tw, 26, 'rgba(251,245,230,.08)');
-    ['#c34a2f', '#e3b23c', '#c8d4b8'].forEach((color, i) => {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(tx + 14 + i * 12, ty + 13, 3.4, 0, Math.PI * 2);
+      ctx.arc(start.a[0], start.a[1], nib * 0.64, 0, Math.PI * 2);
       ctx.fill();
-    });
-    label(ctx, 'challenge_07.py', tx + tw / 2, ty + 13, { size: 8, color: 'rgba(251,245,230,.55)', align: 'center' });
-
-    const lines = [
-      'def score(team):',
-      '    total = 0',
-      '    for member in team:',
-      '        total += member.points',
-      '    return total / len(team)',
-    ];
-    const code = lines.join('\n');
-    const typed = clamp(Math.floor(ct * 46), 0, code.length);
-    const shown = code.slice(0, typed);
-    const lineH = 16;
-    let lineY = ty + 48;
-
-    ctx.save();
-    setFont(ctx, 9.5, 'mono');
-    shown.split('\n').forEach((line, i) => {
-      label(ctx, String(i + 1).padStart(2, '0'), tx + 18, lineY, { size: 8, color: 'rgba(227,178,60,.55)' });
-      ctx.fillStyle = i === 4 && ct > 6 ? P.saffron : 'rgba(251,245,230,.82)';
-      ctx.font = '400 9.5px "IBM Plex Mono", monospace';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(line, tx + 42, lineY);
-      if (typed < code.length && i === shown.split('\n').length - 1) {
-        ctx.fillStyle = P.saffron;
-        ctx.fillRect(tx + 42 + ctx.measureText(line).width + 2, lineY - 5, 5, 11);
-      }
-      lineY += lineH;
-    });
-    ctx.restore();
-
-    /* test output */
-    lineY += 8;
-    const output = [];
-    if (ct > 4.2) output.push({ text: '$ pytest test_score.py', color: 'rgba(251,245,230,.5)' });
-    if (ct > 5.2) output.push({ text: 'FAILED test_score_empty', color: P.clay });
-    if (ct > 6.4) output.push({ text: 'PATCH  return total / max(len(team), 1)', color: P.saffron });
-    if (ct > 8) output.push({ text: 'PASSED test_score', color: P.olive });
-    if (ct > 8.8) output.push({ text: 'PASSED test_score_empty', color: P.olive });
-
-    output.forEach((row) => {
-      label(ctx, row.text, tx + 42, lineY, { size: 8.5, color: row.color });
-      lineY += lineH;
-    });
-
-    if (ct > 9.8) {
-      const a = clamp((ct - 9.8) / 0.4, 0, 1);
-      ctx.globalAlpha = a;
-      label(ctx, '✓', tx + 46, lineY + 4, { size: 12, color: P.olive });
-      label(ctx, 'exit code 0', tx + 62, lineY + 4, { size: 12, color: P.olive, weight: 600 });
-      ctx.globalAlpha = 1;
     }
-
-    ctx.restore();
-    ctx.restore();
-
-    brackets(ctx, w, h);
-    label(ctx, 'FIG. 06 / DEBUG ARENA', 14, h - 20, { size: 7.5 });
-    label(ctx, 'IEEE CS', w - 14, 20, { size: 7.5, align: 'right' });
-  };
-
-  /* ============================================================
-     HERO FIELD + FINALE EMBERS
-     ============================================================ */
-
-  const heroStars = (() => {
-    const rand = mulberry32(7);
-    return Array.from({ length: 62 }, () => ({
-      x: rand(), y: rand(), r: rand() * 1.5 + 0.6, d: rand() * 0.7 + 0.3, phase: rand() * Math.PI * 2,
-    }));
-  })();
-
-  const heroPointer = { x: 0, y: 0 };
-  const heroEl = $('.hero');
-  if (heroEl && finePointer) {
-    heroEl.addEventListener('pointermove', (event) => {
-      const rect = heroEl.getBoundingClientRect();
-      heroPointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      heroPointer.y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-    }, { passive: true });
-  }
-
-  const drawHeroField = (ctx, w, h, t) => {
-    const pts = heroStars.map((s) => ({
-      x: s.x * w + Math.sin(t * 0.12 + s.phase) * 8 + heroPointer.x * 18 * s.d,
-      y: s.y * h + Math.cos(t * 0.1 + s.phase) * 6 + heroPointer.y * 12 * s.d,
-      r: s.r,
-      d: s.d,
-    }));
-
-    ctx.save();
-    ctx.strokeStyle = 'rgba(33,31,24,.055)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < pts.length; i += 1) {
-      for (let j = i + 1; j < pts.length; j += 1) {
-        const dx = pts[i].x - pts[j].x;
-        const dy = pts[i].y - pts[j].y;
-        if (dx * dx + dy * dy < 110 * 110) {
-          ctx.beginPath();
-          ctx.moveTo(pts[i].x, pts[i].y);
-          ctx.lineTo(pts[j].x, pts[j].y);
-          ctx.stroke();
-        }
-      }
-    }
-    pts.forEach((p) => {
-      ctx.fillStyle = p.d > 0.85 ? 'rgba(195,74,47,.5)' : 'rgba(33,31,24,.22)';
+    if (p >= 1 && stroke.segs.length) {
+      const end = stroke.segs[stroke.segs.length - 1].b;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.arc(end[0], end[1], nib * 0.4, 0, Math.PI * 2);
       ctx.fill();
-    });
+    }
     ctx.restore();
   };
 
-  const embers = (() => {
-    const rand = mulberry32(21);
-    return Array.from({ length: 44 }, () => ({
-      x: rand(), y: rand(), s: rand() * 1.8 + 0.7, v: rand() * 0.05 + 0.02, sway: rand() * Math.PI * 2, gold: rand() > 0.7,
-    }));
-  })();
+  const sizeWordCanvas = () => {
+    if (!wordCanvas) return;
+    const rect = wordCanvas.getBoundingClientRect();
+    if (!rect.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    wordCanvas.width = Math.round(rect.width * dpr);
+    wordCanvas.height = Math.round(rect.width * (300 / 760) * dpr);
+    const scale = (rect.width / 760) * dpr;
+    wordCtx.setTransform(scale, 0, 0, scale, 0, 0);
+  };
 
-  const drawEmbers = (ctx, w, h, t) => {
-    const glow = ctx.createRadialGradient(w * 0.5, h, 0, w * 0.5, h, h * 0.9);
-    glow.addColorStop(0, 'rgba(195,74,47,.15)');
-    glow.addColorStop(1, 'rgba(195,74,47,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
-
-    embers.forEach((e) => {
-      const y = h - ((e.y * h + t * e.v * h) % (h + 60));
-      const x = e.x * w + Math.sin(t * 0.5 + e.sway) * 16;
-      const alpha = clamp(1 - y / h, 0, 1) * 0.5;
-      ctx.fillStyle = e.gold ? `rgba(227,178,60,${alpha})` : `rgba(195,74,47,${alpha * 0.9})`;
-      ctx.beginPath();
-      ctx.arc(x, y, e.s, 0, Math.PI * 2);
-      ctx.fill();
-    });
+  const drawWord = () => {
+    if (!wordCtx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = wordCanvas.width / dpr;
+    wordCtx.clearRect(0, 0, cssW, wordCanvas.height / dpr);
+    if (wordProgress.name > 0) {
+      const { x0, width } = nameGeom();
+      wordCtx.save();
+      wordCtx.beginPath();
+      wordCtx.rect(x0 - 8, 0, width * wordProgress.name + 8, 300);
+      wordCtx.clip();
+      wordCtx.font = NAME_FONT;
+      wordCtx.fillStyle = INK;
+      wordCtx.textBaseline = 'alphabetic';
+      wordCtx.fillText(NAME, x0, NAME_BASELINE);
+      wordCtx.restore();
+    }
+    drawStroke(wordCtx, swooshStroke, wordProgress.swoosh);
   };
 
   /* ============================================================
-     REGISTER CANVASES
+     CHARACTER SPLITTING + MEASURING
      ============================================================ */
 
-  const sceneDrawers = { jarvis: drawJarvis, blast: drawBlast, privacy: drawPrivacy, derg: drawDerg, cloud: drawCloud, exit: drawExit };
-
-  registerCanvas($('#heroCanvas'), drawHeroField);
-  registerCanvas($('#finaleCanvas'), drawEmbers);
-  $$('.scene-canvas').forEach((canvas) => {
-    const drawer = sceneDrawers[canvas.dataset.scene];
-    if (drawer) registerCanvas(canvas, drawer);
-  });
-
-  /* ============================================================
-     PORTRAIT · animated halftone
-     ============================================================ */
-
-  const portraitCanvas = $('#portraitCanvas');
-  const portraitSource = $('#portraitSource');
-  const portraitStage = portraitSource ? portraitSource.closest('.portrait-stage') : null;
-  const portraitPointer = { x: 0, y: 0, active: false };
-
-  if (portraitStage && finePointer) {
-    portraitStage.addEventListener('pointermove', (event) => {
-      const rect = portraitStage.getBoundingClientRect();
-      portraitPointer.x = event.clientX - rect.left;
-      portraitPointer.y = event.clientY - rect.top;
-      portraitPointer.active = true;
-      portraitStage.style.setProperty('--mx', `${portraitPointer.x}px`);
-      portraitStage.style.setProperty('--my', `${portraitPointer.y}px`);
-    }, { passive: true });
-    portraitStage.addEventListener('pointerleave', () => { portraitPointer.active = false; });
-  }
-
-  const portraitCard = portraitSource ? portraitSource.closest('.portrait-card') : null;
-  if (portraitCard && finePointer && !reduceMotion) {
-    portraitCard.addEventListener('pointermove', (event) => {
-      const rect = portraitCard.getBoundingClientRect();
-      const px = (event.clientX - rect.left) / rect.width - 0.5;
-      const py = (event.clientY - rect.top) / rect.height - 0.5;
-      portraitCard.style.transition = 'transform .18s ease-out';
-      portraitCard.style.transform = `perspective(900px) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 9).toFixed(2)}deg) rotate(1.6deg)`;
-    }, { passive: true });
-    portraitCard.addEventListener('pointerleave', () => { portraitCard.style.transform = ''; });
-  }
-
-  const portraitState = { img: null, ready: false, failed: false, w: 0, h: 0, cols: 0, rows: 0, pixels: null, sample: null };
-
-  const samplePortrait = (w, h) => {
-    if (portraitState.failed) return;
-    if (!portraitState.sample) portraitState.sample = document.createElement('canvas');
-    const sample = portraitState.sample;
-    const cell = 6;
-    const cols = Math.max(10, Math.round(w / cell));
-    const rows = Math.max(10, Math.round(h / cell));
-    sample.width = cols;
-    sample.height = rows;
-    const sctx = sample.getContext('2d', { willReadFrequently: true });
-    const img = portraitState.img;
-    let sw = img.width;
-    let sh = img.height;
-    let sx = 0;
-    let sy = 0;
-    if (img.width / img.height > w / h) {
-      sw = img.height * (w / h);
-      sx = (img.width - sw) / 2;
-    } else {
-      sh = img.width * (h / w);
-      sy = (img.height - sh) / 2;
-    }
-    sctx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
-    try {
-      portraitState.pixels = sctx.getImageData(0, 0, cols, rows).data;
-    } catch {
-      portraitState.failed = true;
-      return;
-    }
-    portraitState.cols = cols;
-    portraitState.rows = rows;
-    portraitState.w = w;
-    portraitState.h = h;
-  };
-
-  const drawPortrait = (ctx, w, h, t) => {
-    if (!portraitState.ready || portraitState.failed) return;
-    if (w !== portraitState.w || h !== portraitState.h) samplePortrait(w, h);
-    if (!portraitState.pixels) return;
-    const { cols, rows, pixels } = portraitState;
-    const stepX = w / cols;
-    const stepY = h / rows;
-    const scanY = (((t * 0.09) % 1.4) - 0.2) * h;
-    for (let y = 0; y < rows; y += 1) {
-      for (let x = 0; x < cols; x += 1) {
-        const i = (y * cols + x) * 4;
-        const lum = (0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]) / 255;
-        const dark = 1 - lum;
-        if (dark < 0.08) continue;
-        const cx = x * stepX + stepX / 2;
-        const cy = y * stepY + stepY / 2;
-        const shimmer = 0.5 + 0.5 * Math.sin(t * 1.6 + x * 0.55 + y * 0.35);
-        let radius = Math.min(stepX, stepY) * 0.62 * Math.pow(dark, 0.9) * (0.8 + 0.35 * shimmer);
-        let ox = 0;
-        let oy = 0;
-        if (portraitPointer.active && !reduceMotion) {
-          const dx = cx - portraitPointer.x;
-          const dy = cy - portraitPointer.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 120) {
-            const force = 1 - dist / 120;
-            ox = (dx / (dist || 1)) * force * 9;
-            oy = (dy / (dist || 1)) * force * 9;
-            radius *= 1 + force * 0.5;
-          }
-        }
-        const scan = Math.max(0, 1 - Math.abs(cy - scanY) / 46);
-        ctx.fillStyle = scan > 0.05
-          ? `rgba(195,74,47,${0.35 + 0.55 * scan})`
-          : `rgba(33,31,24,${0.2 + 0.5 * dark})`;
-        ctx.beginPath();
-        ctx.arc(cx + ox, cy + oy, Math.max(0.4, radius), 0, Math.PI * 2);
-        ctx.fill();
+  const splitChars = (el) => {
+    if (el.dataset.split === '1') return $$('.ch', el);
+    const text = el.textContent;
+    el.textContent = '';
+    for (const char of text) {
+      if (char === ' ') {
+        el.append(document.createTextNode(' '));
+      } else {
+        const span = document.createElement('span');
+        span.className = 'ch';
+        span.textContent = char;
+        el.append(span);
       }
     }
-    const sweep = ctx.createLinearGradient(0, scanY - 30, 0, scanY + 30);
-    sweep.addColorStop(0, 'rgba(227,178,60,0)');
-    sweep.addColorStop(0.5, 'rgba(227,178,60,.14)');
-    sweep.addColorStop(1, 'rgba(227,178,60,0)');
-    ctx.fillStyle = sweep;
-    ctx.fillRect(0, scanY - 30, w, 60);
-    ctx.fillStyle = 'rgba(195,74,47,.45)';
-    ctx.fillRect(0, scanY, w, 1);
+    el.dataset.split = '1';
+    return $$('.ch', el);
   };
 
-  if (portraitCanvas && portraitSource) {
-    const activatePortrait = () => {
-      if (!portraitSource.naturalWidth) return;
-      portraitState.img = portraitSource;
-      portraitState.ready = true;
-      registerCanvas(portraitCanvas, drawPortrait);
+  const pageRect = (el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top + window.scrollY, width: r.width, height: r.height, right: r.right, bottom: r.bottom + window.scrollY, cy: r.top + window.scrollY + r.height / 2 };
+  };
+
+  /* ============================================================
+     INTRO · the pen writes "hi, i'm taarun" then "portfolio"
+     ============================================================ */
+
+  const heroHello = $('#heroHello');
+  let helloChars = [];
+  let helloLine = null;
+
+  const measureHello = () => {
+    if (!heroHello) return;
+    helloChars = $$('.ch', heroHello).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+    });
+    if (!helloChars.length) return;
+    const first = helloChars[0];
+    const last = helloChars[helloChars.length - 1];
+    const r = heroHello.getBoundingClientRect();
+    helloLine = { left: r.left, right: r.right, cy: r.top + r.height / 2, width: r.width, height: r.height };
+  };
+
+  let introActive = false;
+  let introToken = 0;
+  let penMode = 'idle';
+  let wordsReady = false;
+
+  const tweenIntro = (dur, update) => new Promise((resolve) => {
+    const token = introToken;
+    const t0 = performance.now();
+    const tick = (now) => {
+      if (token !== introToken) return resolve();
+      const p = clamp((now - t0) / (dur * 1000), 0, 1);
+      update(p);
+      if (p < 1) requestAnimationFrame(tick);
+      else resolve();
     };
-    if (portraitSource.complete && portraitSource.naturalWidth) {
-      activatePortrait();
-    } else {
-      portraitSource.addEventListener('load', activatePortrait, { once: true });
-      portraitSource.addEventListener('error', () => {
-        if (portraitStage) portraitStage.classList.add('portrait-missing');
-      }, { once: true });
-    }
-  }
-
-  /* ============================================================
-     PROJECT UNIVERSE · horizontal travel
-     ============================================================ */
-
-  const universe = $('#work');
-  const uniTrack = $('#universeTrack');
-  const uniPanels = uniTrack ? $$('.panel', uniTrack) : [];
-  const uniRailFill = $('#universeRailFill');
-  const uniCount = $('#universeCount');
-  const uniTicksWrap = $('#universeTicks');
-  if (uniTicksWrap) uniPanels.forEach(() => uniTicksWrap.append(document.createElement('i')));
-  const uniTicks = $$('#universeTicks i');
-
-  uniPanels.forEach((panel) => {
-    const links = panel.querySelector('.panel-links');
-    if (!panel.dataset.scene || !links) return;
-    const kind = panel.querySelector('.panel-kind')?.textContent?.trim() || '';
-    const stack = [...panel.querySelectorAll('.tag-list li')].map((li) => li.textContent.trim()).join(' · ');
-    const glance = document.createElement('dl');
-    glance.className = 'panel-glance';
-    [['CASE', `${panel.dataset.index} / 06`], ['KIND', kind], ['STACK', stack]].forEach(([term, value]) => {
-      const row = document.createElement('div');
-      const dt = document.createElement('dt');
-      dt.textContent = term;
-      const dd = document.createElement('dd');
-      dd.textContent = value;
-      row.append(dt, dd);
-      glance.append(row);
-    });
-    links.after(glance);
-  });
-  const UNIVERSE_PACING = 0.8;
-  let uniMax = 0;
-
-  const layoutUniverse = () => {
-    if (!universe || !uniTrack) return;
-    isDesktop = desktopQuery.matches;
-    if (!isDesktop) {
-      universe.style.height = '';
-      uniTrack.style.transform = '';
-      if (uniRailFill) uniRailFill.style.transform = '';
-      return;
-    }
-    uniMax = Math.max(0, uniTrack.scrollWidth - window.innerWidth);
-    universe.style.height = `${window.innerHeight + uniMax * UNIVERSE_PACING}px`;
-  };
-
-  const updateUniverse = () => {
-    if (!universe || !uniTrack || !isDesktop || !uniMax) return;
-    const travel = universe.offsetHeight - window.innerHeight;
-    if (travel <= 0) return;
-    const p = clamp(-universe.getBoundingClientRect().top / travel, 0, 1);
-    uniTrack.style.transform = `translate3d(${-p * uniMax}px, 0, 0)`;
-    if (uniRailFill) uniRailFill.style.transform = `scaleX(${p})`;
-
-    const center = window.innerWidth / 2;
-    let nearest = null;
-    let nearestScene = null;
-    let bestAll = Infinity;
-    let bestScene = Infinity;
-    uniPanels.forEach((panel) => {
-      const rect = panel.getBoundingClientRect();
-      const distance = Math.abs((rect.left + rect.right) / 2 - center);
-      if (distance < bestAll) {
-        bestAll = distance;
-        nearest = panel;
-      }
-      if (panel.dataset.scene && distance < bestScene) {
-        bestScene = distance;
-        nearestScene = panel;
-      }
-    });
-    uniPanels.forEach((panel) => panel.classList.toggle('is-active', panel === nearest));
-    if (uniTicks.length) {
-      const nearestIndex = uniPanels.indexOf(nearest);
-      uniTicks.forEach((tick, i) => tick.classList.toggle('on', i === nearestIndex));
-    }
-    if (uniCount && nearestScene) uniCount.textContent = `${nearestScene.dataset.index} / 06`;
-  };
-
-  /* deep links into the horizontal deck */
-  $$('a[href^="#project-"]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      if (!isDesktop || !universe || !uniMax) return;
-      const target = $(link.getAttribute('href'));
-      if (!target) return;
-      event.preventDefault();
-      const center = target.offsetLeft + target.offsetWidth / 2 - window.innerWidth / 2;
-      const p = clamp(center / uniMax, 0, 1);
-      const top = universe.getBoundingClientRect().top + window.scrollY + p * (universe.offsetHeight - window.innerHeight);
-      window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
-    });
+    requestAnimationFrame(tick);
   });
 
+  const movePenTo = (x, y, dur) => {
+    const fromX = pen.x;
+    const fromY = pen.y;
+    return tweenIntro(dur, (p) => {
+      const e = smooth(p);
+      setPen(lerp(fromX, x, e), lerp(fromY, y, e) - Math.sin(Math.PI * p) * 28);
+    });
+  };
+
+  const writeHello = (dur) => tweenIntro(dur, (p) => {
+    if (!helloLine) return;
+    const d = p * helloLine.width;
+    const r = helloLine.height * 0.13;
+    const theta = d / (1.15 * r);
+    setPen(helloLine.left + d - 0.45 * r * Math.sin(theta), helloLine.cy + r * Math.cos(theta) - 0.3 * r, true, true);
+    helloChars.forEach((c) => c.el.classList.toggle('on', c.cx <= helloLine.left + d + 2));
+  });
+
+  const drawNameAnim = (dur) => tweenIntro(dur, (p) => {
+    wordProgress.name = p;
+    drawWord();
+    const rect = wordCanvas.getBoundingClientRect();
+    const scale = rect.width / 760;
+    const { x0, width } = nameGeom();
+    const x = x0 + width * p;
+    setPen(rect.left + x * scale, rect.top + (NAME_BASELINE - 36 + Math.cos(x / 22) * 12) * scale, true, true);
+  });
+
+  const drawSwooshAnim = (dur) => tweenIntro(dur, (p) => {
+    wordProgress.swoosh = p;
+    drawWord();
+    const tip = strokePoint(swooshStroke, p);
+    const rect = wordCanvas.getBoundingClientRect();
+    const scale = rect.width / 760;
+    setPen(rect.left + tip[0] * scale, rect.top + tip[1] * scale, true, true);
+  });
+
+  const finishIntro = () => {
+    introToken += 1;
+    introActive = false;
+    penMode = 'scroll';
+    wordProgress.name = 1;
+    wordProgress.swoosh = 1;
+    drawWord();
+    helloChars.forEach((c) => c.el.classList.add('on'));
+    document.body.classList.add('loaded');
+  };
+
+  const startIntro = async () => {
+    if (!wordsReady || !wordCanvas) return;
+    if (window.scrollY > 4) { finishIntro(); return; }
+    introActive = true;
+    penMode = 'intro';
+    document.body.classList.add('pen-ready');
+    measureHello();
+    sizeWordCanvas();
+
+    const rect = wordCanvas.getBoundingClientRect();
+    const scale = rect.width / 760;
+    const startHello = helloLine ? { x: helloLine.left, y: helloLine.cy } : { x: rect.left, y: rect.top };
+    const geom = nameGeom();
+
+    await movePenTo(window.innerWidth + 120, startHello.y - 60, 0.45);
+    await movePenTo(startHello.x, startHello.y, 0.25);
+    await writeHello(1.1);
+    await movePenTo(rect.left + geom.x0 * scale, rect.top + NAME_BASELINE * scale, 0.45);
+    await drawNameAnim(3.2);
+
+    await movePenTo(rect.left + 64 * scale, rect.top + 236 * scale, 0.2);
+    await drawSwooshAnim(0.9);
+
+    if (introActive) finishIntro();
+  };
+
+  ['wheel', 'touchmove'].forEach((type) => window.addEventListener(type, () => { if (introActive) finishIntro(); }, { passive: true }));
+  window.addEventListener('keydown', () => { if (introActive) finishIntro(); });
+  window.addEventListener('scroll', () => { if (introActive) finishIntro(); }, { passive: true });
+
   /* ============================================================
-     JOURNEY · orbiting milestones
+     SCROLL INK · the one continuous line
      ============================================================ */
 
-  const journeyEntries = $$('.journey-entry');
-  const orbitDots = $$('.orbit-dot');
-  const journeyCount = $('#journeyCount');
+  const inkLayer = $('#inkLayer');
+  const inkGroup = $('#inkGroup');
+  let pieces = [];
+  let inkCurrent = 0;
+  let totalEnd = 0;
+  let lastTip = null;
 
-  if ('IntersectionObserver' in window && journeyEntries.length) {
-    const journeyObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const index = journeyEntries.indexOf(entry.target);
-        journeyEntries.forEach((el, i) => el.classList.toggle('is-active', i === index));
-        orbitDots.forEach((dot, i) => dot.classList.toggle('is-active', i === index));
-        if (journeyCount) journeyCount.textContent = `${String(index + 1).padStart(2, '0')} / ${String(journeyEntries.length).padStart(2, '0')}`;
+  const smoothPath = (pts) => {
+    if (!pts.length) return '';
+    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 1; i < pts.length; i += 1) {
+      const prev = pts[i - 1];
+      const p = pts[i];
+      if (i === 1) d += ` L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+      else d += ` Q ${prev[0].toFixed(1)} ${prev[1].toFixed(1)} ${((prev[0] + p[0]) / 2).toFixed(1)} ${((prev[1] + p[1]) / 2).toFixed(1)}`;
+    }
+    return d;
+  };
+
+  const inkPathEl = (d, width = 2.6) => {
+    const path = document.createElementNS(SVGNS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('class', 'ink-piece');
+    path.setAttribute('stroke-width', width);
+    path.setAttribute('stroke', INK);
+    inkGroup.append(path);
+    return path;
+  };
+
+  const threadPath = (from, to) => {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const steps = clamp(Math.round(len / 90), 3, 8);
+    const sway = Math.min(70, len * 0.16);
+    const pts = [];
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps;
+      const envelope = Math.sin(t * Math.PI);
+      const wobble = Math.sin(t * Math.PI * 2.4) * sway * envelope;
+      pts.push([lerp(from.x, to.x, t) + nx * wobble, lerp(from.y, to.y, t) + ny * wobble]);
+    }
+    if (len > 280) {
+      const mid = pts[Math.floor(pts.length / 2)];
+      const loop = [];
+      for (let a = 0; a < Math.PI * 2.2; a += 0.35) {
+        loop.push([mid[0] + Math.cos(a) * 16 + nx * 10, mid[1] + Math.sin(a) * 16 + ny * 10]);
+      }
+      pts.splice(Math.floor(pts.length / 2), 0, ...loop);
+    }
+    return smoothPath(pts);
+  };
+
+  const ellipsePts = (cx, cy, rx, ry, seed) => {
+    const pts = [];
+    const turns = 1.12;
+    const steps = 90;
+    for (let i = 0; i <= steps; i += 1) {
+      const a = (i / steps) * turns * Math.PI * 2 - 0.6;
+      const wob = 1 + 0.055 * Math.sin(i * 0.55 + seed);
+      pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob]);
+    }
+    return pts;
+  };
+
+  const makeWritePiece = (el) => {
+    const lines = [];
+    $$('.ch', el).forEach((ch) => {
+      if (!ch.textContent.trim()) return;
+      const r = pageRect(ch);
+      let line = lines.find((l) => Math.abs(l.cy - (r.top + r.height / 2)) < r.height * 0.6);
+      if (!line) {
+        line = { chars: [], left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+        lines.push(line);
+      }
+      line.chars.push({ el: ch, cx: r.left + r.width / 2 });
+      line.left = Math.min(line.left, r.left);
+      line.right = Math.max(line.right, r.right);
+      line.top = Math.min(line.top, r.top);
+      line.bottom = Math.max(line.bottom, r.bottom);
+    });
+    lines.forEach((l) => {
+      l.cy = (l.top + l.bottom) / 2;
+      l.height = l.bottom - l.top;
+      l.chars.sort((a, b) => a.cx - b.cx);
+    });
+    lines.sort((a, b) => a.cy - b.cy);
+    const length = lines.reduce((sum, l) => sum + (l.right - l.left), 0);
+    return { kind: 'write', lines, length };
+  };
+
+  const writeTip = (piece, p) => {
+    let d = p * piece.length;
+    for (const line of piece.lines) {
+      const width = line.right - line.left;
+      if (d <= width || line === piece.lines[piece.lines.length - 1]) {
+        const r = line.height * 0.13;
+        const theta = d / (1.15 * r);
+        return [line.left + d - 0.45 * r * Math.sin(theta), line.cy + r * Math.cos(theta) - 0.3 * r, line];
+      }
+      d -= width;
+    }
+    const last = piece.lines[piece.lines.length - 1];
+    return [last.right, last.cy, last];
+  };
+
+  const buildPieces = () => {
+    if (!inkGroup) return;
+    inkGroup.innerHTML = '';
+    pieces = [];
+    let seed = 3;
+
+    const seq = [];
+    const push = (piece, startPoint, budgetFn) => {
+      piece.startY = startPoint.y;
+      piece.budgetFn = budgetFn;
+      seq.push(piece);
+    };
+
+    const lastPoint = { x: 0, y: 0 };
+
+    const addThread = (to) => {
+      const from = { ...lastPoint };
+      const target = { x: to.x - 24, y: to.y };
+      const d = threadPath(from, to);
+      const path = inkPathEl(d);
+      const len = path.getTotalLength();
+      const down = Math.max(0, target.y - from.y);
+      const budget = down > len * 0.5 ? down * 0.55 + 10 : len * 0.08 + down * 0.6;
+      const piece = { kind: 'path', path, len, tip: (p) => { const pt = path.getPointAtLength(p * len); return [pt.x, pt.y]; } };
+      push(piece, from, () => budget);
+      lastPoint.x = target.x;
+      lastPoint.y = target.y;
+      piece.endPoint = target;
+    };
+
+    const addMove = (to) => {
+      const from = { ...lastPoint };
+      const piece = { kind: 'move', from, to, tip: (p) => [lerp(from.x, to.x, p), lerp(from.y, to.y, p)] };
+      push(piece, from, () => Math.min(12, Math.hypot(to.x - from.x, to.y - from.y) * 0.06));
+      lastPoint.x = to.x;
+      lastPoint.y = to.y;
+    };
+
+    const addWrite = (el) => {
+      if (!el) return;
+      const data = makeWritePiece(el);
+      if (!data.lines.length) return;
+      const piece = { kind: 'write', ...data, tip: (p) => writeTip({ ...data }, p) };
+      push(piece, { x: data.lines[0].left, y: data.lines[0].cy }, () => data.length * 0.17);
+      const lastTip = writeTip(data, 1);
+      lastPoint.x = lastTip[0];
+      lastPoint.y = lastTip[1];
+    };
+
+    const addPath = (d, width = 2.6) => {
+      const path = inkPathEl(d, width);
+      const len = path.getTotalLength();
+      const start = path.getPointAtLength(0);
+      const end = path.getPointAtLength(len);
+      const down = Math.max(0, end.y - start.y);
+      const piece = { kind: 'path', path, len, tip: (p) => { const pt = path.getPointAtLength(p * len); return [pt.x, pt.y]; } };
+      push(piece, { x: start.x, y: start.y }, () => len * 0.08 + down * 0.6);
+      lastPoint.x = end.x;
+      lastPoint.y = end.y;
+    };
+
+    const addCircle = (el) => {
+      if (!el) return;
+      const r = pageRect(el);
+      const pts = ellipsePts(r.left + r.width / 2, r.top + r.height / 2, r.width / 2 + 16, r.height / 2 + 12, seed++);
+      addPath(smoothPath(pts));
+    };
+
+    const addIcon = (svg) => {
+      if (!svg) return;
+      const box = svg.getBoundingClientRect();
+      if (!box.width) return;
+      const scale = box.width / 70;
+      const paths = $$('path', svg);
+      paths.forEach((path, i) => {
+        const local = path.getTotalLength();
+        const d = path.getAttribute('d');
+        const g = document.createElementNS(SVGNS, 'g');
+        g.setAttribute('transform', `translate(${box.left + window.scrollX} ${box.top + window.scrollY}) scale(${scale})`);
+        const clone = document.createElementNS(SVGNS, 'path');
+        clone.setAttribute('d', d);
+        clone.setAttribute('class', 'ink-piece');
+        clone.setAttribute('stroke-width', 1.8);
+        clone.setAttribute('stroke', INK);
+        g.append(clone);
+        inkGroup.append(g);
+        if (i > 0) {
+          const s = path.getPointAtLength(0);
+          addMove({ x: box.left + s.x * scale, y: box.top + s.y * scale });
+        }
+        const piece = {
+          kind: 'path',
+          path: clone,
+          len: local,
+          mapped: (pt) => [box.left + pt.x * scale, box.top + pt.y * scale],
+        };
+        piece.tip = (p) => piece.mapped(clone.getPointAtLength(p * local));
+        const startLocal = path.getPointAtLength(0);
+        push(piece, { x: box.left + startLocal.x * scale, y: box.top + startLocal.y * scale }, () => local * 0.08 + 6);
+        const endPt = piece.tip(1);
+        lastPoint.x = endPt[0];
+        lastPoint.y = endPt[1];
       });
-    }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
-    journeyEntries.forEach((entry) => journeyObserver.observe(entry));
+    };
+
+    const addTick = (card) => {
+      const r = pageRect(card);
+      const x = r.right - 10;
+      const y = r.top - 6;
+      const d = `M ${x - 34} ${y + 12} l 10 12 l 24 -30`;
+      addPath(d, 2.4);
+      const piece = seq[seq.length - 1];
+      if (piece) piece.cardEl = card;
+    };
+
+    const addSeal = (el) => {
+      if (!el) return;
+      const r = pageRect(el);
+      const piece = { kind: 'seal', el, tip: () => [r.left + r.width / 2, r.top] };
+      push(piece, { x: r.left, y: r.top }, () => 12);
+    };
+
+    /* --- the journey begins under the hero --- */
+    const heroRect = wordCanvas ? wordCanvas.getBoundingClientRect() : null;
+    lastPoint.x = heroRect ? heroRect.left + heroRect.width * 0.09 : window.innerWidth / 2;
+    lastPoint.y = heroRect ? heroRect.top + heroRect.height * 0.81 + window.scrollY : window.innerHeight;
+
+    const aboutHead = $('#about .section-title');
+    addThread({ x: pageRect(aboutHead).left, y: pageRect(aboutHead).cy });
+    addWrite(aboutHead);
+
+    const processHead = $('#process .section-title');
+    addThread({ x: pageRect(processHead).left, y: pageRect(processHead).cy });
+    addWrite(processHead);
+
+    $$('.step').forEach((step) => {
+      const num = $('.step-num', step);
+      const name = $('.step-name', step);
+      const icon = $('.step-icon', step);
+      const nr = pageRect(num);
+      addThread({ x: nr.left + nr.width / 2, y: nr.top + nr.height / 2 });
+      addCircle(num);
+      addMove({ x: pageRect(name).left, y: pageRect(name).cy });
+      addWrite(name);
+      const ir = pageRect(icon);
+      addMove({ x: ir.left, y: ir.top + ir.height / 2 });
+      addIcon(icon);
+    });
+
+    const workHead = $('#work .section-title');
+    addThread({ x: pageRect(workHead).left, y: pageRect(workHead).cy });
+    addWrite(workHead);
+    const wr = pageRect(workHead);
+    addPath(smoothPath([[wr.left, wr.bottom + 12], [wr.left + wr.width * 0.4, wr.bottom + 18], [wr.left + wr.width * 0.8, wr.bottom + 10], [wr.right, wr.bottom + 16]]), 2.2);
+
+    $$('.work-item').forEach((card) => {
+      addMove({ x: pageRect(card).right - 24, y: pageRect(card).top + 4 });
+      addTick(card);
+    });
+
+    const contactHead = $('#contact .section-title');
+    addThread({ x: pageRect(contactHead).left, y: pageRect(contactHead).cy });
+    addWrite(contactHead);
+
+    const btn = $('#contactButton');
+    if (btn) {
+      const br = pageRect(btn);
+      const from = { x: lastPoint.x + 16, y: lastPoint.y + 22 };
+      addPath(smoothPath([[from.x, from.y], [from.x + 70, from.y + 46], [br.right + 36, br.top - 34], [br.left + br.width * 0.78, br.top - 8]]), 2.2);
+      const ax = br.left + br.width * 0.78;
+      const ay = br.top - 8;
+      addPath(`M ${ax} ${ay} l -13 -1 m 13 1 l -6 10`, 2.2);
+      addCircle(btn);
+      const hr = pageRect(btn);
+      const hx = hr.right + 26;
+      const hy = hr.top + hr.height / 2;
+      addPath(`M ${hx} ${hy + 10} C ${hx - 16} ${hy - 4} ${hx - 6} ${hy - 18} ${hx} ${hy - 8} C ${hx + 6} ${hy - 18} ${hx + 16} ${hy - 4} ${hx} ${hy + 10} Z`, 2.2);
+      addSeal($('#waxSeal'));
+    }
+
+    /* lay the pieces on the virtual line */
+    let linePos = 0;
+    seq.forEach((piece) => {
+      piece.start = Math.max(linePos, piece.startY - 60);
+      piece.budget = Math.max(6, piece.budgetFn());
+      piece.end = piece.start + piece.budget;
+      piece.progress = 0;
+      piece.color = null;
+      linePos = piece.end;
+    });
+    pieces = seq;
+    totalEnd = linePos;
+  };
+
+  const renderPiece = (piece) => {
+    const p = piece.progress;
+    if (p > 0 && !piece.color) piece.color = INK;
+    if (piece.cardEl) piece.cardEl.classList.toggle('inked', p > 0.45);
+
+    if (piece.kind === 'path') {
+      if (piece.color && piece.path.getAttribute('stroke') !== piece.color) piece.path.setAttribute('stroke', piece.color);
+      piece.path.style.strokeDasharray = `${piece.len} ${piece.len}`;
+      piece.path.style.strokeDashoffset = piece.len * (1 - p);
+    } else if (piece.kind === 'write') {
+      let d = p * piece.length;
+      piece.lines.forEach((line) => {
+        const width = line.right - line.left;
+        const local = clamp(d, 0, width);
+        line.chars.forEach((ch) => {
+          const on = local >= ch.cx - line.left;
+          if (on !== ch.el.classList.contains('on')) ch.el.classList.toggle('on', on);
+          if (on && piece.color) ch.el.style.color = piece.color;
+        });
+        d -= width;
+      });
+    } else if (piece.kind === 'seal') {
+      piece.el.classList.toggle('pressed', p > 0.5);
+    }
+  };
+
+  const updateScrollInk = (dt = 1 / 60) => {
+    if (penMode === 'intro' || !pieces.length) return;
+    const vh = window.innerHeight;
+    const maxScroll = document.documentElement.scrollHeight - vh;
+    let target;
+    if (window.scrollY < 2) {
+      target = 0;
+    } else {
+      const tail = totalEnd - (maxScroll - 20 - window.scrollY) * 2.5;
+      target = clamp(Math.max(window.scrollY + vh * 0.62, tail), 0, totalEnd);
+      /* keep the pen on screen: nudge the line if its tip drifts out of the band */
+      if (lastTip) {
+        const ratio = (lastTip.y - window.scrollY) / vh;
+        if (ratio < 0.36) target = clamp(target + (0.36 - ratio) * vh * 1.2, 0, totalEnd);
+        else if (ratio > 0.78) target = clamp(target - (ratio - 0.78) * vh * 1.2, 0, totalEnd);
+      }
+    }
+    inkCurrent = lerp(inkCurrent, target, 1 - Math.pow(1 - 0.22, dt * 60));
+
+    let active = null;
+    let lastDone = null;
+    pieces.forEach((piece) => {
+      const next = clamp((inkCurrent - piece.start) / piece.budget, 0, 1);
+      if (next !== piece.progress) {
+        piece.progress = next;
+        renderPiece(piece);
+      }
+      if (piece.progress > 0 && piece.progress < 1) active = piece;
+      if (piece.progress >= 1) lastDone = piece;
+    });
+
+    if (active) {
+      const tip = active.tip(active.progress);
+      lastTip = { x: tip[0], y: tip[1], kind: active.kind };
+      setPen(tip[0], tip[1] - window.scrollY, active.kind !== 'move', active.kind !== 'move');
+    } else if (lastDone) {
+      const tip = lastDone.tip(1);
+      lastTip = { x: tip[0], y: tip[1], kind: lastDone.kind };
+      const ratio = (tip[1] - window.scrollY) / vh;
+      if (ratio > 0.2 && ratio < 0.9) setPen(tip[0], tip[1] - window.scrollY, false);
+    }
+  };
+
+  const resetInk = () => {
+    inkCurrent = 0;
+    pieces.forEach((piece) => { piece.progress = 0; renderPiece(piece); });
+  };
+
+  /* ============================================================
+     DOODLE ON THE HERO
+     ============================================================ */
+
+  const doodleCanvas = $('#doodleCanvas');
+  const doodleCtx = doodleCanvas ? doodleCanvas.getContext('2d') : null;
+  const doodleStrokes = [];
+  let doodleCurrent = null;
+  let clearButton = null;
+
+  const sizeDoodle = () => {
+    if (!doodleCanvas) return;
+    const r = doodleCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    doodleCanvas.width = Math.round(r.width * dpr);
+    doodleCanvas.height = Math.round(r.height * dpr);
+    doodleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawDoodle();
+  };
+
+  const drawDoodle = () => {
+    if (!doodleCtx) return;
+    const r = doodleCanvas.getBoundingClientRect();
+    doodleCtx.clearRect(0, 0, r.width, r.height);
+    const all = doodleCurrent ? [...doodleStrokes, doodleCurrent] : doodleStrokes;
+    all.forEach((stroke) => {
+      if (stroke.points.length < 2) return;
+      doodleCtx.save();
+      doodleCtx.fillStyle = stroke.color;
+      const nib = 4;
+      const nx = nib * Math.cos(-Math.PI / 4);
+      const ny = nib * Math.sin(-Math.PI / 4);
+      for (let i = 0; i < stroke.points.length - 1; i += 1) {
+        const a = stroke.points[i];
+        const b = stroke.points[i + 1];
+        const ax = a.x * r.width;
+        const ay = a.y * r.height;
+        const bx = b.x * r.width;
+        const by = b.y * r.height;
+        doodleCtx.beginPath();
+        doodleCtx.moveTo(ax + nx, ay + ny);
+        doodleCtx.lineTo(bx + nx, by + ny);
+        doodleCtx.lineTo(bx - nx, by - ny);
+        doodleCtx.lineTo(ax - nx, ay - ny);
+        doodleCtx.closePath();
+        doodleCtx.fill();
+      }
+      doodleCtx.restore();
+    });
+  };
+
+  const updateClearButton = () => {
+    if (doodleStrokes.length && !clearButton) {
+      clearButton = document.createElement('button');
+      clearButton.type = 'button';
+      clearButton.className = 'doodle-clear';
+      clearButton.textContent = 'clear ✕';
+      clearButton.addEventListener('click', () => {
+        doodleStrokes.length = 0;
+        drawDoodle();
+        clearButton.remove();
+        clearButton = null;
+      });
+      $('.hero')?.append(clearButton);
+    }
+  };
+
+  const hero = $('.hero');
+  if (hero && doodleCanvas && doodleCtx && finePointer && !reduceMotion) {
+    const pointOf = (event) => {
+      const r = doodleCanvas.getBoundingClientRect();
+      return { x: (event.clientX - r.left) / r.width, y: (event.clientY - r.top) / r.height };
+    };
+
+    hero.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('a, button')) return;
+      if (penMode !== 'scroll' || window.scrollY > 140) return;
+      doodleCurrent = { points: [pointOf(event)], color: INK };
+      hero.setPointerCapture?.(event.pointerId);
+    });
+    window.addEventListener('pointermove', (event) => {
+      if (doodleCurrent) {
+        doodleCurrent.points.push(pointOf(event));
+        drawDoodle();
+        setPen(event.clientX, event.clientY, true, true);
+      } else if (hero.matches(':hover') && window.scrollY < 140 && penMode === 'scroll') {
+        setPen(event.clientX, event.clientY, false);
+      }
+    }, { passive: true });
+    window.addEventListener('pointerup', () => {
+      if (!doodleCurrent) return;
+      if (doodleCurrent.points.length > 1) doodleStrokes.push(doodleCurrent);
+      doodleCurrent = null;
+      drawDoodle();
+      updateClearButton();
+    });
   }
+
+  /* ============================================================
+     INK BOTTLE · dip to change colour
+     ============================================================ */
+
+  const bottle = $('#inkBottle');
+  const bottleInk = $('#bottleInk');
+  const bottleRipple = $('#bottleRipple');
+  const inkDrop = $('#inkDrop');
+  let dipping = false;
+  let dipToken = 0;
+
+  const setInk = (color) => {
+    INK = color;
+    document.documentElement.style.setProperty('--ink', color);
+    try { localStorage.setItem('tk-ink', color); } catch { /* ignore */ }
+    /* the whole page follows the new ink */
+    pieces.forEach((piece) => {
+      if (!piece.color) return;
+      piece.color = color;
+      if (piece.path) piece.path.setAttribute('stroke', color);
+      if (piece.lines) {
+        piece.lines.forEach((line) => line.chars.forEach((ch) => {
+          if (ch.el.classList.contains('on')) ch.el.style.color = color;
+        }));
+      }
+    });
+    $$('.hero-hello .ch.on').forEach((ch) => { ch.style.color = color; });
+    doodleStrokes.forEach((stroke) => { stroke.color = color; });
+    drawDoodle();
+    drawWord();
+  };
+
+  const dipPen = async () => {
+    if (dipping || !bottle) return;
+    dipping = true;
+    const token = ++dipToken;
+    const alive = () => token === dipToken;
+    const r = bottle.getBoundingClientRect();
+    const mx = r.left + r.width / 2;
+    const my = r.top + r.height * 0.3;
+
+    const tween = (dur, update) => new Promise((resolve) => {
+      const t0 = performance.now();
+      const tick = (now) => {
+        if (!alive()) return resolve();
+        const p = clamp((now - t0) / (dur * 1000), 0, 1);
+        update(p);
+        if (p < 1) requestAnimationFrame(tick);
+        else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+
+    await tween(0.55, (p) => {
+      const e = smooth(p);
+      setPen(lerp(pen.x, mx, e), lerp(pen.y, my - 40, e), false);
+    });
+    await tween(0.35, (p) => setPen(mx, lerp(my - 40, my + 6, smooth(p)), false));
+    if (!alive()) return;
+    bottleRipple?.classList.remove('go');
+    void bottleRipple?.getBoundingClientRect();
+    bottleRipple?.classList.add('go');
+    inkDrop?.classList.remove('falling');
+    void inkDrop?.getBoundingClientRect();
+    inkDrop?.classList.add('falling');
+    setInk(INKS[(INKS.indexOf(INK) + 1) % INKS.length]);
+    if (bottleInk) bottleInk.style.fill = INK;
+    await tween(0.45, (p) => setPen(mx, lerp(my + 6, my - 50, smooth(p)), false));
+    dipping = false;
+  };
+
+  bottle?.addEventListener('click', dipPen);
+  if (bottleInk) bottleInk.style.fill = INK;
 
   /* ============================================================
      FINALE WORDMARK · per-letter illumination
@@ -1285,8 +961,7 @@
             event.clientX - (rect.left + rect.width / 2),
             event.clientY - (rect.top + rect.height / 2),
           );
-          const lit = Math.pow(clamp(1 - distance / 340, 0, 1), 1.4);
-          letter.style.setProperty('--lit', lit.toFixed(3));
+          letter.style.setProperty('--lit', Math.pow(clamp(1 - distance / 320, 0, 1), 1.4).toFixed(3));
         });
       });
     }, { passive: true });
@@ -1296,174 +971,72 @@
   }
 
   /* ============================================================
-     PROJECT CASE FILES
-     ============================================================ */
-
-  const projectDialog = $('#projectDialog');
-  if (projectDialog) {
-    const dialogIndex = $('#dialogIndex');
-    const dialogMeta = $('#dialogMeta');
-    const dialogTitle = $('#dialogTitle');
-    const dialogCopy = $('#dialogCopy');
-    const dialogTags = $('#dialogTags');
-    const dialogLinks = $('#dialogLinks');
-    const dialogFlow = $('#dialogFlow');
-    const dialogPoints = $('#dialogPoints');
-
-    const PROJECT_NOTES = {
-      'project-jarvis': {
-        flow: ['Resume PDF', 'Parser + scorer', 'Candidate profile', 'Interview engine', 'Review sheet'],
-        points: ['Resume analysis and scoring', 'Structured interview rounds', 'Human review before decisions'],
-      },
-      'project-blast-radius': {
-        flow: ['Repository', 'Import graph', 'BFS trace', 'Impact report'],
-        points: ['Maps JS/TS module dependencies', 'Traces failure spread by depth', 'Local-first CLI workflow'],
-      },
-      'project-privacy-shield': {
-        flow: ['Schema', 'Sensitive scan', 'Human approval', 'Barrier view', 'Safe queries'],
-        points: ['Finds sensitive columns', 'Nothing is masked without approval', 'Enforced in PostgreSQL, not app code'],
-      },
-      'project-dergsql': {
-        flow: ['Incident reports', 'Review queue', 'Road graph', 'Dijkstra', 'Vehicle route'],
-        points: ['Incidents count only after review', 'Road impacts applied transactionally', 'Routes differ per vehicle type'],
-      },
-      'project-cloud-removal': {
-        flow: ['Cloudy image', 'U-Net', 'Reconstruction', 'PSNR / SSIM'],
-        points: ['Synthetic cloudy and clear pairs', 'Measured with PSNR and SSIM', 'Research prototype'],
-      },
-      'project-exit-code': {
-        flow: ['Challenge', 'Code edit', 'Server scoring', 'Leaderboard'],
-        points: ['30 debugging challenges', 'Server-controlled scoring and timers', 'Leaderboard for the competitive edge'],
-      },
-    };
-
-    const openProject = (panel) => {
-      if (projectDialog.open) return;
-      if (dialogIndex) dialogIndex.textContent = panel.dataset.index || '';
-      if (dialogMeta) dialogMeta.textContent = panel.querySelector('.panel-kind')?.textContent || '';
-      if (dialogTitle) dialogTitle.textContent = panel.querySelector('.panel-title')?.textContent || '';
-      if (dialogCopy) dialogCopy.textContent = panel.dataset.story || panel.querySelector('.panel-desc')?.textContent || '';
-      const notes = PROJECT_NOTES[panel.id] || { flow: [], points: [] };
-      if (dialogFlow) {
-        dialogFlow.innerHTML = '';
-        notes.flow.forEach((step, i) => {
-          if (i > 0) {
-            const arrow = document.createElement('span');
-            arrow.className = 'flow-arrow';
-            arrow.textContent = '→';
-            dialogFlow.append(arrow);
-          }
-          const node = document.createElement('span');
-          node.className = 'flow-node';
-          node.textContent = step;
-          dialogFlow.append(node);
-        });
-      }
-      if (dialogPoints) {
-        dialogPoints.innerHTML = '';
-        notes.points.forEach((point) => {
-          const li = document.createElement('li');
-          li.textContent = point;
-          dialogPoints.append(li);
-        });
-      }
-      if (dialogTags) {
-        dialogTags.innerHTML = '';
-        panel.querySelectorAll('.tag-list li').forEach((li) => dialogTags.append(li.cloneNode(true)));
-      }
-      if (dialogLinks) {
-        dialogLinks.innerHTML = '';
-        panel.querySelectorAll('.panel-links a').forEach((a) => dialogLinks.append(a.cloneNode(true)));
-      }
-      if (typeof projectDialog.showModal === 'function') projectDialog.showModal();
-      else projectDialog.setAttribute('open', '');
-      document.documentElement.classList.add('dialog-open');
-    };
-
-    $$('.panel[data-scene]').forEach((panel) => {
-      panel.querySelectorAll('[data-open-project]').forEach((trigger) => {
-        trigger.addEventListener('click', () => openProject(panel));
-      });
-    });
-
-    const closeProject = () => {
-      projectDialog.close();
-      document.documentElement.classList.remove('dialog-open');
-    };
-    $('.dialog-close', projectDialog)?.addEventListener('click', closeProject);
-    projectDialog.addEventListener('click', (event) => {
-      if (event.target === projectDialog) closeProject();
-    });
-    projectDialog.addEventListener('close', () => {
-      document.documentElement.classList.remove('dialog-open');
-    });
-  }
-
-  /* ============================================================
-     TOAST / COPY EMAIL
-     ============================================================ */
-
-  const toast = $('#toast');
-  let toastTimer;
-  const showToast = (message) => {
-    if (!toast) return;
-    toast.textContent = message;
-    toast.classList.add('visible');
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 2400);
-  };
-
-  const copyFallback = (value) => {
-    const field = document.createElement('textarea');
-    field.value = value;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.top = '0';
-    field.style.left = '-9999px';
-    document.body.append(field);
-    field.select();
-    const copied = document.execCommand('copy');
-    field.remove();
-    return copied;
-  };
-
-  $$('[data-copy-email]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const email = button.getAttribute('data-copy-email');
-      try {
-        await navigator.clipboard.writeText(email);
-        showToast('Email copied');
-      } catch {
-        showToast(copyFallback(email) ? 'Email copied' : email);
-      }
-    });
-  });
-
-  /* ============================================================
      RESIZE + MAIN LOOP
      ============================================================ */
 
-  window.addEventListener('resize', layoutUniverse, { passive: true });
-  desktopQuery.addEventListener?.('change', layoutUniverse);
-  if (document.fonts?.ready) document.fonts.ready.then(layoutUniverse).catch(() => {});
-  layoutUniverse();
-
-  const started = performance.now();
-  const frame = (now) => {
-    const t = (now - started) / 1000;
-
-    canvases.forEach((item) => {
-      if (!item.visible || !item.w || !item.h) return;
-      if (reduceMotion && item.drawn) return;
-      item.ctx.clearRect(0, 0, item.w, item.h);
-      item.draw(item.ctx, item.w, item.h, t);
-      if (reduceMotion) item.drawn = true;
-    });
-
-    updateCursor();
-    updateUniverse();
-
-    requestAnimationFrame(frame);
+  const onResize = () => {
+    measurePen();
+    sizeWordCanvas();
+    drawWord();
+    sizeDoodle();
+    window.clearTimeout(onResize._timer);
+    onResize._timer = window.setTimeout(() => {
+      buildPieces();
+    }, 150);
   };
-  requestAnimationFrame(frame);
+
+  const updateHeader = () => {
+    $('#siteHeader')?.classList.toggle('scrolled', window.scrollY > 30);
+    const progress = $('#readingProgress');
+    if (progress) {
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${clamp(range > 0 ? window.scrollY / range : 0, 0, 1)})`;
+    }
+  };
+
+  const start = () => {
+    measurePen();
+    pen.tx = pen.x;
+    pen.ty = pen.y;
+    stepPen();
+    sizeWordCanvas();
+    sizeDoodle();
+    updateHeader();
+    window.addEventListener('scroll', updateHeader, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+
+    if (reduceMotion) {
+      wordProgress.name = 1;
+      wordProgress.swoosh = 1;
+      drawWord();
+      document.body.classList.add('loaded');
+      penMode = 'off';
+      return;
+    }
+
+    if (heroHello) splitChars(heroHello);
+    $$('.writeable').forEach((el) => splitChars(el));
+
+    wordsReady = true;
+    const begin = () => {
+      document.body.classList.add('pen-ready');
+      buildPieces();
+      startIntro();
+    };
+    if (document.fonts?.ready) document.fonts.ready.then(() => window.setTimeout(begin, 250)).catch(() => begin());
+    else window.setTimeout(begin, 400);
+
+    let last = performance.now();
+    const loop = (now) => {
+      const dt = clamp((now - last) / 1000, 0.001, 0.1);
+      last = now;
+      if (!dipping) updateScrollInk(dt);
+      stepPen(dt);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
 })();

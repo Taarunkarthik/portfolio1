@@ -3,15 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f2ecdc" />
+    <meta name="theme-color" content="#f6f2e9" />
     <meta name="description" content="Taarun Karthik is a Computer Science student at Amrita Bengaluru who builds practical software, AI applications, and developer tools." />
     <meta property="og:title" content="Taarun Karthik · Portfolio" />
-    <meta property="og:description" content="Computer Science student at Amrita Bengaluru building AI applications, developer tools, and full-stack software." />
+    <meta property="og:description" content="A portfolio written by hand: AI applications, developer tools and full-stack software by Taarun Karthik." />
     <meta property="og:type" content="website" />
     <title>Taarun Karthik · Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
@@ -19,348 +20,324 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- cinematic opening -->
-    <div class="intro" id="intro" aria-hidden="true">
-      <div class="intro-inner">
-        <div class="intro-meta"><span>TAARUN KARTHIK</span><span>PORTFOLIO · 2026</span></div>
-        <div class="intro-word" id="introWord">
-          <span>T</span><span>A</span><span>A</span><span>R</span><span>U</span><span>N</span>
-        </div>
-        <p class="intro-sub">COMPUTER SCIENCE · AMRITA · BENGALURU</p>
-        <div class="intro-load"><span id="introBar"></span></div>
-        <div class="intro-foot"><span id="introCount">000</span><span>LOADING EXPERIENCE</span><span>CLICK TO ENTER</span></div>
-      </div>
-    </div>
-
     <div class="grain" aria-hidden="true"></div>
-    <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span></div>
     <div class="reading-progress" aria-hidden="true"><span id="readingProgress"></span></div>
 
+    <!-- the pen -->
+    <div class="pen" id="pen" aria-hidden="true">
+      <svg class="pen-svg" viewBox="0 0 120 420" id="penSvg">
+        <defs>
+          <linearGradient id="penBarrel" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#0a0f28" />
+            <stop offset="0.3" stop-color="#232d5c" />
+            <stop offset="0.48" stop-color="#3a477e" />
+            <stop offset="0.62" stop-color="#232d5c" />
+            <stop offset="1" stop-color="#080c20" />
+          </linearGradient>
+          <linearGradient id="penGold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7a5c1e" />
+            <stop offset="0.45" stop-color="#e8c86a" />
+            <stop offset="0.6" stop-color="#f6e6a8" />
+            <stop offset="1" stop-color="#6f531a" />
+          </linearGradient>
+          <linearGradient id="penSteel" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#8b8e94" />
+            <stop offset="0.38" stop-color="#e6e8eb" />
+            <stop offset="0.55" stop-color="#fafbfc" />
+            <stop offset="0.78" stop-color="#c3c6ca" />
+            <stop offset="1" stop-color="#74777d" />
+          </linearGradient>
+          <linearGradient id="penGrip" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#0c0c14" />
+            <stop offset="0.45" stop-color="#33333f" />
+            <stop offset="0.6" stop-color="#1a1a24" />
+            <stop offset="1" stop-color="#08080e" />
+          </linearGradient>
+        </defs>
+        <path d="M60 24 C 82 24 92 38 92 58 L92 288 C92 302 84 310 60 312 C36 310 28 302 28 288 L28 58 C28 38 38 24 60 24 Z" fill="url(#penBarrel)" />
+        <path d="M44 34 C 36 40 34 52 34 62 L34 286 C34 296 38 302 46 304" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3" stroke-linecap="round" />
+        <rect x="28" y="46" width="64" height="10" rx="5" fill="url(#penGold)" />
+        <rect x="27" y="284" width="66" height="14" rx="6" fill="url(#penGold)" />
+        <path d="M40 298 L38 336 C 38 352 46 362 60 362 C 74 362 82 352 82 336 L80 298 Z" fill="url(#penGrip)" />
+        <path d="M60 420 C 53 404 47 388 46 372 C 45.6 365 50 358 60 358 C 70 358 74.4 365 74 372 C 73 388 67 404 60 420 Z" fill="url(#penSteel)" />
+        <path d="M60 372 L60 418" stroke="#3c3f45" stroke-width="1.4" />
+        <circle cx="60" cy="386" r="3.2" fill="#3c3f45" />
+        <path d="M52 372 C 54 382 56 392 58 400" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1" />
+        <path d="M60 358 L60 364" stroke="#5a5d63" stroke-width="2" />
+      </svg>
+    </div>
+
     <header class="site-header" id="siteHeader">
-      <div class="shell header-inner">
-        <a class="brand" href="#top" aria-label="Taarun Karthik, home"><span class="brand-mark">TK</span><span class="brand-name">Taarun Karthik<small>PORTFOLIO / 2026</small></span></a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation"><span></span><span></span></button>
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="Taarun Karthik, home">Taarun Karthik</a>
         <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-          <a href="#work"><span>01</span> Work</a>
-          <a href="#about"><span>02</span> About</a>
-          <a href="#toolkit"><span>03</span> Toolkit</a>
-          <a href="#journey"><span>04</span> Journey</a>
-          <a class="nav-contact" href="#contact">Contact <span aria-hidden="true">↗</span></a>
+          <a href="#about">About</a>
+          <a href="#process">Process</a>
+          <a href="#work">Work</a>
+          <a href="#contact">Contact</a>
         </nav>
+        <a class="pill pill-dark nav-cta" href="#contact">Let's talk <span aria-hidden="true">↗</span></a>
       </div>
     </header>
 
     <main id="main">
-      <!-- HERO -->
-      <section class="hero shell" id="top" aria-labelledby="heroTitle">
-        <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> COMPUTER SCIENCE · AMRITA, BENGALURU <span class="eyebrow-time" id="localTime"></span></p>
-          <h1 id="heroTitle">
-            <span class="line"><span class="line-inner">I turn rough ideas</span></span>
-            <span class="line"><span class="line-inner">into <em>useful software.</em></span></span>
-          </h1>
-          <p class="hero-description">I’m Taarun, a Computer Science student at Amrita. I like getting into the details of a problem and building something practical from it.</p>
+      <!-- ================= HERO ================= -->
+      <section class="hero" id="top">
+        <canvas class="doodle-canvas" id="doodleCanvas" aria-hidden="true"></canvas>
+        <div class="hero-inner">
+          <p class="hero-hello" id="heroHello" aria-label="hi, i'm taarun">hi, i'm taarun</p>
+          <canvas class="word-canvas" id="wordCanvas" role="img" aria-label="taarun karthik, handwritten" width="760" height="300"></canvas>
+          <h1 class="hero-headline">I turn rough ideas into <em>useful software.</em></h1>
+          <p class="hero-sub">CS student at Amrita, Bengaluru. I like getting into the details of a problem and building something practical from it.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#work">Enter the build universe <span aria-hidden="true">→</span></a>
-            <a class="button button-secondary" href="assets/Taarun-SK-Resume.pdf" download>Download resume <span aria-hidden="true">↓</span></a>
+            <a class="pill pill-dark" href="#work">See my work</a>
+            <a class="pill pill-ghost" href="#contact">Let's talk <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="hero-foot"><span>AI &amp; DATA</span><i></i><span>FULL-STACK</span><i></i><span>DEVELOPER TOOLS</span></div>
+          <p class="hero-hint"><span class="hint-desktop">psst… draw anywhere up here, then scroll. the pen keeps going ✎</span><span class="hint-mobile">scroll down. the pen keeps writing ✎</span></p>
         </div>
 
-        <figure class="portrait-card hero-portrait">
-          <div class="portrait-stage">
-            <img class="portrait-source" id="portraitSource" src="assets/portrait.jpeg" alt="Taarun Karthik" />
-            <span class="portrait-color" aria-hidden="true"></span>
-            <canvas class="portrait-canvas" id="portraitCanvas" aria-hidden="true"></canvas>
-          </div>
-          <figcaption><span>SUBJECT / TK</span><span>BENGALURU · 2026</span></figcaption>
-        </figure>
-        <div class="hero-caption"><span>01</span><span>PORTFOLIO / 2026</span></div>
+        <button class="ink-bottle" id="inkBottle" type="button" aria-label="Dip the pen in the ink bottle to change ink colour">
+          <span class="dip-note" aria-hidden="true">dip me</span>
+          <svg viewBox="0 0 90 112" aria-hidden="true">
+            <path class="bottle-glass" d="M32 8 h26 v10 c0 4 -6 6 -13 6 s-13 -2 -13 -6 z" />
+            <path class="bottle-glass" d="M30 20 h30 c0 8 16 12 16 30 v36 c0 12 -14 18 -31 18 s-31 -6 -31 -18 v-36 c0 -18 16 -22 16 -30 z" />
+            <ellipse class="bottle-ink" id="bottleInk" cx="45" cy="34" rx="14" ry="4.5" />
+            <ellipse class="bottle-ripple" id="bottleRipple" cx="45" cy="34" rx="6" ry="2" />
+            <rect class="bottle-label" x="29" y="62" width="32" height="24" rx="2" />
+            <text class="bottle-text" x="45" y="78" text-anchor="middle">INK</text>
+            <path class="bottle-shine" d="M32 44 C 30 54 30 66 31 76" />
+          </svg>
+          <span class="ink-drop" id="inkDrop" aria-hidden="true"></span>
+        </button>
+        <span class="scroll-cue" aria-hidden="true">SCROLL</span>
       </section>
 
-      <!-- MARQUEE BAND -->
-      <div class="marquee band" aria-hidden="true">
-        <div class="marquee-track">
-          <span class="marquee-half"><span>AI &amp; DATA</span><i>✦</i><span>FULL-STACK</span><i>✦</i><span>DEVELOPER TOOLS</span><i>✦</i><span>COMPUTER VISION</span><i>✦</i><span>GRAPH SYSTEMS</span><i>✦</i><span>PRIVACY</span><i>✦</i></span>
-          <span class="marquee-half"><span>AI &amp; DATA</span><i>✦</i><span>FULL-STACK</span><i>✦</i><span>DEVELOPER TOOLS</span><i>✦</i><span>COMPUTER VISION</span><i>✦</i><span>GRAPH SYSTEMS</span><i>✦</i><span>PRIVACY</span><i>✦</i></span>
-        </div>
-      </div>
-
-      <!-- PROJECT UNIVERSE -->
-      <section class="universe" id="work" aria-labelledby="workTitle">
-        <div class="universe-pin">
-          <div class="shell universe-head">
-            <div>
-              <p class="eyebrow section-kicker">01 / SELECTED WORK</p>
-              <h2 id="workTitle">Selected <em>projects.</em></h2>
-            </div>
-            <p class="universe-hint"><span class="hint-line"></span> SCROLL TO TRAVEL</p>
+      <!-- ================= ABOUT ================= -->
+      <section class="section about" id="about">
+        <div class="section-inner">
+          <p class="kicker">ABOUT ME</p>
+          <h2 class="section-title writeable" data-write>A little about how I work.</h2>
+          <div class="about-body">
+            <p class="about-text">I’m studying Computer Science and Engineering at Amrita Vishwa Vidyapeetham in Bengaluru. I enjoy starting with a real problem, figuring out what matters, and working through the details until the result is useful. My projects have taken me from AI-assisted recruiting and data privacy to developer tools and emergency routing.</p>
+            <p class="about-text">Outside my own builds, I’m an executive in Amrita’s IEEE Computer Society student branch, where I contributed to Exit Code 0, a platform that gives students hands-on debugging practice.</p>
           </div>
-
-          <div class="universe-track" id="universeTrack">
-            <article class="panel" id="project-jarvis" data-scene="jarvis" data-index="01" data-story="A team-built AI recruiting workspace from MS Spectra 2026, where it placed 2nd. Candidate resumes are parsed and scored, interviews are structured around the parsed profile, and every answer lands in one review sheet before a human signs off. React front end, FastAPI services, Supabase for auth and data.">
-              <header class="panel-top"><span class="panel-index">01</span><span class="panel-kind">AI APPLICATION · 2026</span><span class="panel-live"><i></i>LIVE</span></header>
-              <div class="panel-main">
-                <div class="panel-copy">
-                  <h3 class="panel-title">JARVIS Recruit AI</h3>
-                  <p class="panel-desc">An AI-assisted recruiting app for resume analysis, structured interviews, and candidate review. Built as a team submission for MS Spectra 2026.</p>
-                  <ul class="tag-list"><li>React</li><li>FastAPI</li><li>Supabase</li></ul>
-                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/MSpectra-2026-Submissions" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a><a href="https://jarvis-psi-black.vercel.app/" target="_blank" rel="noopener noreferrer">Live build <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
-                  <div class="panel-foot"><span>FIG. 01</span><span>CANDIDATE REVIEW PIPELINE</span></div>
-                </div>
-                <div class="panel-stage" data-open-project>
-                  <canvas class="scene-canvas" data-scene="jarvis"></canvas>
-                  <span class="stage-tag stage-tag-tl">JARVIS / UI-01</span>
-                  <span class="stage-tag stage-tag-br">LIVE RENDER</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="panel" id="project-blast-radius" data-scene="blast" data-index="02" data-story="A local-first CLI for JavaScript and TypeScript codebases. It builds the module dependency graph, then answers the question that matters during a refactor: if this file breaks, what else breaks? Failures are traced outward through the graph so you see the blast radius before you touch anything.">
-              <header class="panel-top"><span class="panel-index">02</span><span class="panel-kind">DEVELOPER TOOL · 2026</span><span class="panel-live"><i></i>CLI</span></header>
-              <div class="panel-main">
-                <div class="panel-copy">
-                  <h3 class="panel-title">BlastRadius</h3>
-                  <p class="panel-desc">A local-first CLI that maps JavaScript and TypeScript dependencies and traces how a failure can spread through a codebase.</p>
-                  <ul class="tag-list"><li>Python</li><li>JavaScript</li><li>TypeScript</li></ul>
-                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/BLAST_RADIUS" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
-                  <div class="panel-foot"><span>FIG. 02</span><span>DEPENDENCY BLAST MAP</span></div>
-                </div>
-                <div class="panel-stage" data-open-project>
-                  <canvas class="scene-canvas" data-scene="blast"></canvas>
-                  <span class="stage-tag stage-tag-tl">BLASTRADIUS / GRAPH</span>
-                  <span class="stage-tag stage-tag-br">BFS DEPTH 3</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="panel" id="project-privacy-shield" data-scene="privacy" data-index="03" data-story="A database privacy tool for PostgreSQL. It finds sensitive columns, proposes what to mask, and waits for human approval. Masking is enforced by security-barrier views, so downstream queries never see raw values - the protection lives in the database, not in application code.">
-              <header class="panel-top"><span class="panel-index">03</span><span class="panel-kind">DATABASE + PRIVACY · 2026</span><span class="panel-live"><i></i>LIVE</span></header>
-              <div class="panel-main">
-                <div class="panel-copy">
-                  <h3 class="panel-title">PrivacyShield</h3>
-                  <p class="panel-desc">Finds sensitive data and supports human-approved masking through PostgreSQL security-barrier views.</p>
-                  <ul class="tag-list"><li>Python</li><li>PostgreSQL</li></ul>
-                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/PRIVACY-SHIELD" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a><a href="https://privacy-shield-gamma.vercel.app/" target="_blank" rel="noopener noreferrer">Live build <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
-                  <div class="panel-foot"><span>FIG. 03</span><span>HUMAN-IN-THE-LOOP MASKING</span></div>
-                </div>
-                <div class="panel-stage" data-open-project>
-                  <canvas class="scene-canvas" data-scene="privacy"></canvas>
-                  <span class="stage-tag stage-tag-tl">PRIVACYSHIELD / VIEW</span>
-                  <span class="stage-tag stage-tag-br">ROW LEVEL</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="panel" id="project-dergsql" data-scene="derg" data-index="04" data-story="An emergency-routing MVP on a graph database. Incident reports are reviewed before they count, road impacts are applied transactionally, and routes are computed per vehicle with Dijkstra over Neo4j - so an ambulance route can differ from a car route.">
-              <header class="panel-top"><span class="panel-index">04</span><span class="panel-kind">GRAPH SYSTEM · 2026</span><span class="panel-live"><i></i>MVP</span></header>
-              <div class="panel-main">
-                <div class="panel-copy">
-                  <h3 class="panel-title">DERGSQL</h3>
-                  <p class="panel-desc">An emergency-routing MVP with reviewed incident reports, transactional road impacts, and vehicle-aware routes.</p>
-                  <ul class="tag-list"><li>FastAPI</li><li>Neo4j</li><li>Dijkstra</li></ul>
-                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/DERGSQL" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
-                  <div class="panel-foot"><span>FIG. 04</span><span>INCIDENT-AWARE ROUTING</span></div>
-                </div>
-                <div class="panel-stage" data-open-project>
-                  <canvas class="scene-canvas" data-scene="derg"></canvas>
-                  <span class="stage-tag stage-tag-tl">DERGSQL / ROUTER</span>
-                  <span class="stage-tag stage-tag-br">SHORTEST PATH</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="panel" id="project-cloud-removal" data-scene="cloud" data-index="05" data-story="A computer-vision study: a U-Net trained to reconstruct satellite imagery from synthetic cloudy and clear pairs, measured with PSNR and SSIM. The interesting part is the evaluation loop - generating realistic cloud cover and checking how much signal survives.">
-              <header class="panel-top"><span class="panel-index">05</span><span class="panel-kind">COMPUTER VISION · 2025</span><span class="panel-live"><i></i>U-NET</span></header>
-              <div class="panel-main">
-                <div class="panel-copy">
-                  <h3 class="panel-title">Cloud Removal</h3>
-                  <p class="panel-desc">A U-Net prototype for restoring satellite imagery, evaluated with synthetic cloudy and clear image pairs.</p>
-                  <ul class="tag-list"><li>Python</li><li>U-Net</li><li>PSNR / SSIM</li></ul>
-                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/cloud-removal" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
-                  <div class="panel-foot"><span>FIG. 05</span><span>IMAGE RECONSTRUCTION</span></div>
-                </div>
-                <div class="panel-stage" data-open-project>
-                  <canvas class="scene-canvas" data-scene="cloud"></canvas>
-                  <span class="stage-tag stage-tag-tl">CLOUD REMOVAL / U-NET</span>
-                  <span class="stage-tag stage-tag-br">PSNR / SSIM</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="panel" id="project-exit-code" data-scene="exit" data-index="06" data-story="An IEEE CS learning platform with 30 debugging challenges. Scoring is server controlled, challenges run against timers, and a leaderboard keeps the competitive edge - built so students practice reading code and fixing what is broken.">
-              <header class="panel-top"><span class="panel-index">06</span><span class="panel-kind">IEEE CS · EDUCATION · 2025</span><span class="panel-live"><i></i>LIVE</span></header>
-              <div class="panel-main">
-                <div class="panel-copy">
-                  <h3 class="panel-title">Exit Code 0</h3>
-                  <p class="panel-desc">An IEEE CS learning platform with 30 debugging challenges, server-controlled scoring, timers, and a leaderboard.</p>
-                  <ul class="tag-list"><li>Flask</li><li>SQLite</li><li>IEEE CS</li></ul>
-                  <div class="panel-links"><a href="https://github.com/Taarunkarthik/Exit-Code-0-IEEE-CS" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a><button class="panel-open" type="button" data-open-project>Explore project <span aria-hidden="true">+</span></button></div>
-                  <div class="panel-foot"><span>FIG. 06</span><span>DEBUGGING CHALLENGES</span></div>
-                </div>
-                <div class="panel-stage" data-open-project>
-                  <canvas class="scene-canvas" data-scene="exit"></canvas>
-                  <span class="stage-tag stage-tag-tl">EXIT CODE 0 / TERM</span>
-                  <span class="stage-tag stage-tag-br">SCORE / REVIEW</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="panel panel-outro">
-              <p class="cover-eyebrow">END OF DECK</p>
-              <h3>More experiments live on GitHub.</h3>
-              <a class="button button-primary" href="https://github.com/Taarunkarthik" target="_blank" rel="noopener noreferrer">Browse all repositories <span aria-hidden="true">↗</span></a>
-              <div class="cover-foot"><span>NEXT / CONTACT</span><a href="#contact">Say hello →</a></div>
-            </article>
-          </div>
-
-          <div class="universe-rail" aria-hidden="true">
-            <span class="rail-track"><span class="rail-fill" id="universeRailFill"></span><span class="rail-ticks" id="universeTicks" aria-hidden="true"></span></span>
-            <span class="rail-count" id="universeCount">01 / 06</span>
-          </div>
+          <ul class="skills" aria-label="Skills">
+            <li>Python</li><li>React</li><li>FastAPI</li><li>PostgreSQL</li><li>TypeScript</li><li>Neo4j</li><li>U-Net</li><li>LLM workflows</li>
+          </ul>
         </div>
       </section>
 
-      <!-- ABOUT -->
-      <section class="about section" id="about" aria-labelledby="aboutTitle">
-        <div class="shell">
-          <div class="section-heading about-heading" data-reveal>
-            <div><p class="eyebrow section-kicker">02 / ABOUT</p><h2 id="aboutTitle">A little about<br /><em>how I work.</em></h2></div>
-            <div class="about-copy">
-              <p class="about-lede">I’m studying Computer Science and Engineering at Amrita Vishwa Vidyapeetham in Bengaluru.</p>
-              <p>I enjoy starting with a real problem, figuring out what matters, and working through the details until the result is useful. My projects have taken me from AI-assisted recruiting and data privacy to developer tools and emergency routing.</p>
-              <p>Outside my own builds, I’m an executive in Amrita’s IEEE Computer Society student branch. I contributed to Exit Code 0, a platform that gives students hands-on debugging practice.</p>
-              <blockquote class="about-quote">
-                <p>“I like getting into the details of a problem and building something practical from it.”</p>
-                <cite>TAARUN KARTHIK · BENGALURU</cite>
-              </blockquote>
-            </div>
-          </div>
-          <div class="about-row" data-reveal>
-            <div class="about-facts">
-              <div><span>STUDYING</span><strong>B.Tech · Computer Science</strong><small>AMRITA VISHWA VIDYAPEETHAM</small></div>
-              <div><span>BASED IN</span><strong>Bengaluru, India</strong><small>AMRITA BENGALURU CAMPUS</small></div>
-              <div><span>CONTRIBUTING</span><strong>IEEE Computer Society</strong><small>STUDENT BRANCH EXECUTIVE</small></div>
-            </div>
-          </div>
+      <!-- ================= PROCESS ================= -->
+      <section class="section process" id="process">
+        <div class="section-inner">
+          <p class="kicker">HOW I BUILD</p>
+          <h2 class="section-title writeable" data-write>Talk, sketch, build, launch.</h2>
+          <ol class="steps">
+            <li class="step">
+              <span class="step-num" aria-hidden="true">1</span>
+              <div class="step-body"><h3 class="step-name writeable" data-write>Talk</h3><p>Understand the real problem before writing anything - who it is for, what hurts today, and what success looks like.</p><small class="step-note">WHO IT'S FOR · WHAT HURTS · WHAT WINS</small></div>
+              <svg class="step-icon" viewBox="0 0 70 60" aria-hidden="true"><path d="M20 18 L50 18" /><path d="M20 27 L40 27" /><path d="M8 10 Q8 4 14 4 L56 4 Q62 4 62 10 L62 34 Q62 40 56 40 L28 40 L16 52 L18 40 L14 40 Q8 40 8 34 Z" /></svg>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">2</span>
+              <div class="step-body"><h3 class="step-name writeable" data-write>Sketch</h3><p>Shape the smallest version worth building: flows first, screens after, cheap enough to throw away.</p><small class="step-note">FLOWS FIRST · THEN SCREENS</small></div>
+              <svg class="step-icon" viewBox="0 0 70 60" aria-hidden="true"><path d="M10 50 L14 36 L46 4 L58 16 L26 48 Z" /><path d="M40 10 L52 22" /><path d="M34 57 C44 50 54 60 66 52" /></svg>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">3</span>
+              <div class="step-body"><h3 class="step-name writeable" data-write>Build</h3><p>Write it, test it, cut what doesn’t earn its place - small commits, real data, honest tests.</p><small class="step-note">SMALL COMMITS · REAL DATA · HONEST TESTS</small></div>
+              <svg class="step-icon" viewBox="0 0 70 60" aria-hidden="true"><path d="M10 8 L60 8 L60 42 L10 42 Z" /><path d="M3 50 L67 50" /><path d="M26 18 L18 25 L26 32" /><path d="M44 18 L52 25 L44 32" /><path d="M38 16 L32 34" /></svg>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">4</span>
+              <div class="step-body"><h3 class="step-name writeable" data-write>Launch</h3><p>Ship it, watch it, learn, refine - deploy early, collect feedback, and iterate on what people actually use.</p><small class="step-note">DEPLOY · FEEDBACK · ITERATE</small></div>
+              <svg class="step-icon" viewBox="0 0 70 60" aria-hidden="true"><path d="M35 4 C48 14 50 30 44 42 L26 42 C20 30 22 14 35 4 Z" /><path d="M40 22 A5 5 0 1 1 30 22 A5 5 0 1 1 40 22" /><path d="M26 34 L16 44 L26 44" /><path d="M44 34 L54 44 L44 44" /><path d="M30 48 L28 56" /><path d="M35 48 L35 58" /><path d="M40 48 L42 56" /></svg>
+            </li>
+          </ol>
         </div>
       </section>
 
-      <!-- TOOLKIT -->
-      <section class="toolkit section" id="toolkit" aria-labelledby="toolkitTitle">
-        <div class="shell section-heading toolkit-heading" data-reveal>
-          <div><p class="eyebrow section-kicker">03 / TOOLKIT</p><h2 id="toolkitTitle">Tools I reach<br /><em>for.</em></h2></div>
-          <p class="section-intro">The languages and frameworks I’ve used across projects, prototypes, and coursework.</p>
-        </div>
-        <div class="tool-marquee solid" aria-hidden="true"><div class="marquee-track"><span class="marquee-half"><span>PYTHON</span><i>✦</i><span>JAVASCRIPT</span><i>✦</i><span>TYPESCRIPT</span><i>✦</i><span>SQL</span><i>✦</i><span>REACT</span><i>✦</i><span>VITE</span><i>✦</i></span><span class="marquee-half"><span>PYTHON</span><i>✦</i><span>JAVASCRIPT</span><i>✦</i><span>TYPESCRIPT</span><i>✦</i><span>SQL</span><i>✦</i><span>REACT</span><i>✦</i><span>VITE</span><i>✦</i></span></div></div>
-        <div class="tool-marquee outline" aria-hidden="true"><div class="marquee-track reverse"><span class="marquee-half"><span>FASTAPI</span><i>✦</i><span>FLASK</span><i>✦</i><span>STREAMLIT</span><i>✦</i><span>POSTGRESQL</span><i>✦</i><span>SUPABASE</span><i>✦</i><span>SQLITE</span><i>✦</i><span>NEO4J</span><i>✦</i><span>GIT</span><i>✦</i></span><span class="marquee-half"><span>FASTAPI</span><i>✦</i><span>FLASK</span><i>✦</i><span>STREAMLIT</span><i>✦</i><span>POSTGRESQL</span><i>✦</i><span>SUPABASE</span><i>✦</i><span>SQLITE</span><i>✦</i><span>NEO4J</span><i>✦</i><span>GIT</span><i>✦</i></span></div></div>
-        <div class="tool-marquee small" aria-hidden="true"><div class="marquee-track slow"><span class="marquee-half"><span>U-NET</span><i>✦</i><span>LLM WORKFLOWS</span><i>✦</i><span>DIJKSTRA</span><i>✦</i><span>IMAGE RECONSTRUCTION</span><i>✦</i><span>DATA STRUCTURES</span><i>✦</i></span><span class="marquee-half"><span>U-NET</span><i>✦</i><span>LLM WORKFLOWS</span><i>✦</i><span>DIJKSTRA</span><i>✦</i><span>IMAGE RECONSTRUCTION</span><i>✦</i><span>DATA STRUCTURES</span><i>✦</i></span></div></div>
+      <!-- ================= WORK ================= -->
+      <section class="section work" id="work">
+        <div class="section-inner">
+          <p class="kicker">SELECTED WORK</p>
+          <h2 class="section-title writeable" data-write>Things I've made.</h2>
 
-        <div class="shell tool-grid" data-reveal>
-          <article class="tool-card"><span>01</span><h3>Languages</h3><p>Python, JavaScript, TypeScript, SQL</p></article>
-          <article class="tool-card"><span>02</span><h3>Frameworks</h3><p>React, Vite, FastAPI, Flask, Streamlit</p></article>
-          <article class="tool-card"><span>03</span><h3>Data + tools</h3><p>PostgreSQL, Supabase, SQLite, Neo4j, Git</p></article>
-          <article class="tool-card"><span>04</span><h3>Methods</h3><p>U-Net, LLM workflows, image reconstruction, data structures</p></article>
-        </div>
-      </section>
-
-      <!-- JOURNEY -->
-      <section class="journey section" id="journey" aria-labelledby="journeyTitle">
-        <div class="shell">
-          <div class="section-heading journey-heading" data-reveal>
-            <div><p class="eyebrow section-kicker">04 / JOURNEY</p><h2 id="journeyTitle">Learning by<br /><em>doing.</em></h2></div>
-            <p class="section-intro">A few milestones from university, student teams, and the work I’ve taken on along the way.</p>
-          </div>
-          <div class="journey-grid">
-            <div class="journey-readout" aria-hidden="true">
-              <div class="orbit-wrap">
-                <svg class="orbit" viewBox="0 0 240 240">
-                  <circle class="orbit-ring" cx="120" cy="120" r="88" />
-                  <circle class="orbit-dash" cx="120" cy="120" r="104" />
-                  <circle class="orbit-dot" data-dot="0" cx="120" cy="32" r="5" />
-                  <circle class="orbit-dot" data-dot="1" cx="208" cy="120" r="5" />
-                  <circle class="orbit-dot" data-dot="2" cx="120" cy="208" r="5" />
-                  <circle class="orbit-dot" data-dot="3" cx="32" cy="120" r="5" />
-                  <text class="orbit-mark" x="120" y="126" text-anchor="middle">TK</text>
+          <div class="work-list">
+            <article class="work-item">
+              <div class="work-media">
+                <svg viewBox="0 0 320 200" aria-hidden="true" class="work-sketch">
+                  <rect x="26" y="30" width="110" height="140" rx="6" />
+                  <path d="M44 54 h70 M44 68 h52 M44 82 h62 M44 96 h44 M44 110 h66 M44 124 h38" />
+                  <rect x="60" y="140" width="58" height="12" rx="6" />
+                  <path d="M168 46 h96 a10 10 0 0 1 10 10 v22 a10 10 0 0 1 -10 10 h-70 l-14 12 v-12 h-12 a10 10 0 0 1 -10 -10 v-22 a10 10 0 0 1 10 -10 z" />
+                  <path d="M182 62 h58 M182 72 h38" />
+                  <path d="M168 118 h120 a10 10 0 0 1 10 10 v18 a10 10 0 0 1 -10 10 h-84 l-12 11 v-11 h-24 a10 10 0 0 1 -10 -10 v-18 a10 10 0 0 1 10 -10 z" />
+                  <path d="M182 132 h74 M182 142 h48" />
+                  <circle cx="286" cy="160" r="20" />
+                  <path d="M286 148 v24 M280 154 a8 8 0 0 1 0 12" />
                 </svg>
+                <span class="work-tag">AI APP</span>
               </div>
-              <p class="orbit-label">MILESTONE <span id="journeyCount">01 / 04</span></p>
-            </div>
-            <div class="timeline">
-              <article class="journey-entry is-active">
-                <span class="journey-number">01</span>
-                <div><small>EDUCATION · IN PROGRESS</small><h3>B.Tech, Computer Science and Engineering</h3><p>Amrita Vishwa Vidyapeetham · Bengaluru Campus</p></div>
-                <span class="journey-date">CURRENT</span>
-              </article>
-              <article class="journey-entry">
-                <span class="journey-number">02</span>
-                <div><small>ACHIEVEMENT · TEAM JARVIS</small><h3>2nd place · MS Spectra 2026</h3><p>Hosted by Microsoft Ignite Students Club, Amrita Bengaluru.</p></div>
-                <span class="journey-date">2026</span>
-              </article>
-              <article class="journey-entry">
-                <span class="journey-number">03</span>
-                <div><small>LEADERSHIP · IEEE COMPUTER SOCIETY</small><h3>Student Branch Chapter Executive</h3><p>Amrita Vishwa Vidyapeetham · Bengaluru</p></div>
-                <span class="journey-date">CAMPUS</span>
-              </article>
-              <article class="journey-entry">
-                <span class="journey-number">04</span>
-                <div><small>CERTIFICATION · IBM SKILLSBUILD</small><h3>Getting Started with Artificial Intelligence</h3><p>Completed November 2025.</p></div>
-                <span class="journey-date">2025</span>
-              </article>
-            </div>
+              <div class="work-info">
+                <div class="work-toprow"><span class="work-index">01</span><span class="work-year">2026</span></div>
+                <h3 class="work-name">JARVIS Recruit AI</h3>
+                <p class="work-line">AI-assisted recruiting: resume analysis, structured interviews, candidate review. 2nd place at MS Spectra 2026.</p>
+                <ul class="work-tags"><li>React</li><li>FastAPI</li><li>Supabase</li></ul>
+                <div class="work-links"><a href="https://jarvis-psi-black.vercel.app/" target="_blank" rel="noopener noreferrer">live build ↗</a><a href="https://github.com/Taarunkarthik/MSpectra-2026-Submissions" target="_blank" rel="noopener noreferrer">source ↗</a></div>
+              </div>
+            </article>
+
+            <article class="work-item">
+              <div class="work-media">
+                <svg viewBox="0 0 320 200" aria-hidden="true" class="work-sketch">
+                  <circle cx="60" cy="100" r="14" />
+                  <circle cx="150" cy="46" r="9" /><circle cx="150" cy="100" r="9" /><circle cx="150" cy="154" r="9" />
+                  <circle cx="242" cy="30" r="7" /><circle cx="250" cy="80" r="7" /><circle cx="242" cy="128" r="7" /><circle cx="252" cy="172" r="7" />
+                  <path d="M74 94 L136 52 M74 100 L141 100 M74 108 L136 148" />
+                  <path d="M159 44 L235 32 M159 98 L243 80 M159 104 L243 128 M159 156 L245 170" />
+                  <circle cx="60" cy="100" r="24" class="sketch-pulse" />
+                  <path d="M60 100 m-34 0 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0" class="sketch-pulse" opacity=".5" />
+                </svg>
+                <span class="work-tag">DEV TOOL</span>
+              </div>
+              <div class="work-info">
+                <div class="work-toprow"><span class="work-index">02</span><span class="work-year">2026</span></div>
+                <h3 class="work-name">BlastRadius</h3>
+                <p class="work-line">A local-first CLI that maps JS/TS dependencies and traces how a failure spreads through a codebase.</p>
+                <ul class="work-tags"><li>Python</li><li>JavaScript</li><li>TypeScript</li></ul>
+                <div class="work-links"><a href="https://github.com/Taarunkarthik/BLAST_RADIUS" target="_blank" rel="noopener noreferrer">source ↗</a></div>
+              </div>
+            </article>
+
+            <article class="work-item">
+              <div class="work-media">
+                <svg viewBox="0 0 320 200" aria-hidden="true" class="work-sketch">
+                  <rect x="34" y="46" width="150" height="110" rx="4" />
+                  <path d="M34 74 h150 M34 102 h150 M34 130 h150" />
+                  <path d="M50 60 h44 M50 88 h64 M50 116 h38 M50 144 h52" />
+                  <path d="M120 60 h48 M120 88 h38 M120 116 h54 M120 144 h40" />
+                  <path d="M120 82 l0 12 M120 110 l0 12" class="sketch-mask" />
+                  <path d="M230 44 L262 56 V86 C262 112 246 128 230 136 C214 128 198 112 198 86 V56 Z" />
+                  <path d="M218 88 l9 10 l18 -22" />
+                </svg>
+                <span class="work-tag">DATA + PRIVACY</span>
+              </div>
+              <div class="work-info">
+                <div class="work-toprow"><span class="work-index">03</span><span class="work-year">2026</span></div>
+                <h3 class="work-name">PrivacyShield</h3>
+                <p class="work-line">Finds sensitive data and supports human-approved masking through PostgreSQL security-barrier views.</p>
+                <ul class="work-tags"><li>Python</li><li>PostgreSQL</li></ul>
+                <div class="work-links"><a href="https://privacy-shield-gamma.vercel.app/" target="_blank" rel="noopener noreferrer">live build ↗</a><a href="https://github.com/Taarunkarthik/PRIVACY-SHIELD" target="_blank" rel="noopener noreferrer">source ↗</a></div>
+              </div>
+            </article>
+
+            <article class="work-item">
+              <div class="work-media">
+                <svg viewBox="0 0 320 200" aria-hidden="true" class="work-sketch">
+                  <path d="M24 160 C 70 140 88 88 140 96 C 196 104 210 54 296 44" />
+                  <path d="M36 180 C 96 168 120 126 162 130 C 220 136 236 96 300 92" />
+                  <path d="M48 30 C 96 44 108 62 152 62 C 208 62 228 36 290 34" />
+                  <path d="M70 190 L70 120 L130 120" />
+                  <circle cx="70" cy="120" r="6" class="sketch-incident" />
+                  <circle cx="152" cy="62" r="6" class="sketch-incident" />
+                  <path d="M30 168 C 76 150 96 104 148 112 C 200 120 224 74 292 64" class="sketch-route" />
+                  <circle cx="30" cy="168" r="5" class="sketch-node" />
+                  <circle cx="292" cy="64" r="5" class="sketch-node" />
+                </svg>
+                <span class="work-tag">GRAPH</span>
+              </div>
+              <div class="work-info">
+                <div class="work-toprow"><span class="work-index">04</span><span class="work-year">2026</span></div>
+                <h3 class="work-name">DERGSQL</h3>
+                <p class="work-line">An emergency-routing MVP with reviewed incident reports, transactional road impacts, and vehicle-aware routes.</p>
+                <ul class="work-tags"><li>FastAPI</li><li>Neo4j</li><li>Dijkstra</li></ul>
+                <div class="work-links"><a href="https://github.com/Taarunkarthik/DERGSQL" target="_blank" rel="noopener noreferrer">source ↗</a></div>
+              </div>
+            </article>
+
+            <article class="work-item">
+              <div class="work-media">
+                <svg viewBox="0 0 320 200" aria-hidden="true" class="work-sketch">
+                  <rect x="30" y="46" width="120" height="110" rx="4" />
+                  <rect x="170" y="46" width="120" height="110" rx="4" />
+                  <circle cx="70" cy="86" r="18" class="sketch-cloud" />
+                  <circle cx="96" cy="96" r="22" class="sketch-cloud" />
+                  <circle cx="118" cy="82" r="16" class="sketch-cloud" />
+                  <circle cx="84" cy="112" r="16" class="sketch-cloud" />
+                  <path d="M170 128 l28 -30 l18 20 l22 -34 l34 44" />
+                  <circle cx="212" cy="74" r="9" />
+                  <path d="M150 100 h20 m-8 -8 l8 8 l-8 8" />
+                  <path d="M46 146 h88 M186 146 h88" opacity=".4" />
+                </svg>
+                <span class="work-tag">VISION</span>
+              </div>
+              <div class="work-info">
+                <div class="work-toprow"><span class="work-index">05</span><span class="work-year">2025</span></div>
+                <h3 class="work-name">Cloud Removal</h3>
+                <p class="work-line">A U-Net prototype for restoring satellite imagery, evaluated with synthetic cloudy and clear image pairs.</p>
+                <ul class="work-tags"><li>Python</li><li>U-Net</li><li>PSNR / SSIM</li></ul>
+                <div class="work-links"><a href="https://github.com/Taarunkarthik/cloud-removal" target="_blank" rel="noopener noreferrer">source ↗</a></div>
+              </div>
+            </article>
+
+            <article class="work-item">
+              <div class="work-media">
+                <svg viewBox="0 0 320 200" aria-hidden="true" class="work-sketch">
+                  <rect x="36" y="34" width="248" height="132" rx="8" />
+                  <path d="M36 56 h248" />
+                  <circle cx="52" cy="45" r="3.4" /><circle cx="64" cy="45" r="3.4" /><circle cx="76" cy="45" r="3.4" />
+                  <path d="M58 78 l12 10 l-12 10" />
+                  <path d="M84 88 h64" />
+                  <path d="M58 112 h84" class="sketch-err" />
+                  <path d="M58 128 h48" opacity=".5" />
+                  <path d="M186 120 l14 16 l30 -38" class="sketch-ok" />
+                  <path d="M240 148 h32" opacity=".4" />
+                </svg>
+                <span class="work-tag">EDUCATION</span>
+              </div>
+              <div class="work-info">
+                <div class="work-toprow"><span class="work-index">06</span><span class="work-year">2025</span></div>
+                <h3 class="work-name">Exit Code 0</h3>
+                <p class="work-line">An IEEE CS learning platform with 30 debugging challenges, server-controlled scoring, timers and a leaderboard.</p>
+                <ul class="work-tags"><li>Flask</li><li>SQLite</li><li>IEEE CS</li></ul>
+                <div class="work-links"><a href="https://github.com/Taarunkarthik/Exit-Code-0-IEEE-CS" target="_blank" rel="noopener noreferrer">source ↗</a></div>
+              </div>
+            </article>
           </div>
+
+          <p class="work-more">more experiments on <a href="https://github.com/Taarunkarthik" target="_blank" rel="noopener noreferrer">github ↗</a></p>
         </div>
       </section>
 
-      <!-- FINALE / CONTACT -->
-      <section class="finale" id="contact" aria-labelledby="contactTitle">
-        <canvas class="finale-canvas" id="finaleCanvas" aria-hidden="true"></canvas>
-        <div class="finale-fog" aria-hidden="true"></div>
-        <div class="shell finale-inner">
-          <p class="eyebrow finale-kicker"><span class="status-dot"></span> 05 / CONTACT · OPEN TO INTERNSHIPS</p>
-          <h2 id="contactTitle" class="finale-title">Have a good<br /><em>problem?</em></h2>
-          <p class="finale-copy">If you’re building something thoughtful, have an interesting problem, or just want to say hello, I’d be glad to hear from you.</p>
-          <div class="contact-actions">
-            <a class="button button-primary" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=taarunkarthik%40gmail.com" target="_blank" rel="noopener noreferrer">Write to me <span aria-hidden="true">↗</span></a>
-            <button class="button button-secondary" type="button" data-copy-email="taarunkarthik@gmail.com">Copy email <span aria-hidden="true">⧉</span></button>
-          </div>
-          <div class="contact-links">
+      <!-- ================= CONTACT ================= -->
+      <section class="section contact" id="contact">
+        <div class="section-inner contact-inner">
+          <p class="kicker">CONTACT</p>
+          <h2 class="section-title contact-title writeable" data-write>Let's make something people want to touch.</h2>
+          <a class="pill pill-dark pill-big" id="contactButton" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=taarunkarthik%40gmail.com&amp;su=Hi%20Taarun%20%F0%9F%91%8B" target="_blank" rel="noopener noreferrer">say hi to taarun <span aria-hidden="true">↗</span></a>
+          <p class="contact-mail"><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=taarunkarthik%40gmail.com" target="_blank" rel="noopener noreferrer">taarunkarthik@gmail.com</a></p>
+          <div class="wax-seal" id="waxSeal" aria-hidden="true">TK</div>
+
+          <div class="contact-strip">
             <a href="https://github.com/Taarunkarthik" target="_blank" rel="noopener noreferrer"><span>GITHUB</span><strong>@Taarunkarthik</strong><i aria-hidden="true">↗</i></a>
             <a href="https://www.linkedin.com/in/taarun-karthik-00437237b" target="_blank" rel="noopener noreferrer"><span>LINKEDIN</span><strong>Connect with me</strong><i aria-hidden="true">↗</i></a>
             <a href="assets/Taarun-SK-Resume.pdf" download><span>RESUME</span><strong>Download PDF</strong><i aria-hidden="true">↓</i></a>
           </div>
+
           <div class="finale-mark" aria-hidden="true"><span>T</span><span>A</span><span>A</span><span>R</span><span>U</span><span>N</span></div>
-          <div class="finale-stamp" aria-hidden="true">
-            <svg class="seal" viewBox="0 0 200 200">
-              <defs><path id="sealPath" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0" /></defs>
-              <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="1" />
-              <circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5" />
-              <text class="seal-text"><textPath href="#sealPath">TAARUN KARTHIK · COMPUTER SCIENCE · BENGALURU · </textPath></text>
-              <text class="seal-mark" x="100" y="112" text-anchor="middle">TK</text>
-            </svg>
-          </div>
-          <footer class="site-footer">
-            <a class="brand" href="#top"><span class="brand-mark">TK</span><span class="brand-name">Taarun Karthik<small>PORTFOLIO / 2026</small></span></a>
-            <span class="footer-note">BENGALURU, INDIA</span>
-            <a href="#top">Back to top ↑</a>
-          </footer>
         </div>
       </section>
+
+      <footer class="site-footer">
+        <a class="brand" href="#top"><span class="brand-mark">TK</span><span>Taarun Karthik</span></a>
+        <span class="footer-note">© taarun · written by hand in bengaluru</span>
+        <a href="#top">Back to top ↑</a>
+      </footer>
     </main>
 
-    <dialog class="project-dialog" id="projectDialog" aria-labelledby="dialogTitle">
-      <div class="dialog-top"><span id="dialogIndex">01</span><span id="dialogMeta">AI APPLICATION · 2026</span><button class="dialog-close" type="button" aria-label="Close project details">×</button></div>
-      <h3 id="dialogTitle">JARVIS Recruit AI</h3>
-      <p id="dialogCopy"></p>
-      <p class="dialog-label">HOW IT WORKS</p>
-      <div class="dialog-flow" id="dialogFlow"></div>
-      <p class="dialog-label">HIGHLIGHTS</p>
-      <ul class="dialog-points" id="dialogPoints"></ul>
-      <ul class="tag-list" id="dialogTags"></ul>
-      <div class="panel-links" id="dialogLinks"></div>
-    </dialog>
-
+    <!-- the ink the pen leaves while scrolling -->
+    <svg class="ink-layer" id="inkLayer" aria-hidden="true"><g id="inkGroup"></g></svg>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>

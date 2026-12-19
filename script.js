@@ -41,7 +41,7 @@
 
   const penEl = $('#pen');
   const penSvg = $('#penSvg');
-  const pen = { x: window.innerWidth + 200, y: window.innerHeight * 0.55, tx: 0, ty: 0, lift: 1, liftTarget: 1, tilt: 0, w: 0, h: 0 };
+  const pen = { x: window.innerWidth + 200, y: window.innerHeight * 0.55, tx: 0, ty: 0, lift: 1, liftTarget: 1, tilt: 0, w: 0, h: 0, lastTransform: '', lastLift: -1 };
 
   const measurePen = () => {
     if (!penSvg) return;
@@ -52,9 +52,20 @@
 
   const placePen = () => {
     if (!penEl || !pen.w) return;
-    penEl.style.transform = `translate(${pen.x - pen.w / 2}px, ${pen.y - pen.h}px) rotate(${32 + pen.tilt}deg)`;
-    const alpha = (0.26 - pen.lift * 0.12).toFixed(2);
-    penSvg.style.filter = `drop-shadow(${2 + pen.lift * 14}px ${3 + pen.lift * 16}px ${3 + pen.lift * 12}px rgba(22,22,26,${alpha}))`;
+    const x = Math.round((pen.x - pen.w / 2) * 10) / 10;
+    const y = Math.round((pen.y - pen.h) * 10) / 10;
+    const rot = Math.round((32 + pen.tilt) * 100) / 100;
+    const transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
+    if (transform !== pen.lastTransform) {
+      penEl.style.transform = transform;
+      pen.lastTransform = transform;
+    }
+    const lift = Math.round(pen.lift * 10) / 10;
+    if (lift !== pen.lastLift) {
+      pen.lastLift = lift;
+      const alpha = (0.26 - lift * 0.12).toFixed(2);
+      penSvg.style.filter = `drop-shadow(${2 + lift * 14}px ${3 + lift * 16}px ${3 + lift * 12}px rgba(22,22,26,${alpha}))`;
+    }
   };
 
   const setPen = (x, y, pressed, exact = false) => {
@@ -71,9 +82,9 @@
     const px = pen.x;
     const posK = 1 - Math.pow(1 - 0.55, dt * 60);
     const softK = 1 - Math.pow(1 - 0.18, dt * 60);
-    pen.x = lerp(pen.x, pen.tx, posK);
-    pen.y = lerp(pen.y, pen.ty, posK);
-    pen.lift = lerp(pen.lift, pen.liftTarget, softK);
+    pen.x = Math.abs(pen.x - pen.tx) < 0.05 ? pen.tx : lerp(pen.x, pen.tx, posK);
+    pen.y = Math.abs(pen.y - pen.ty) < 0.05 ? pen.ty : lerp(pen.y, pen.ty, posK);
+    pen.lift = Math.abs(pen.lift - pen.liftTarget) < 0.01 ? pen.liftTarget : lerp(pen.lift, pen.liftTarget, softK);
     pen.tilt = lerp(pen.tilt, clamp((pen.x - px) * 2.4, -9, 9), softK);
     placePen();
   };
@@ -945,28 +956,127 @@
   if (bottleInk) bottleInk.style.fill = INK;
 
   /* ============================================================
-     FINALE WORDMARK · per-letter illumination
+     FINALE WORDMARK · a light that follows the cursor
      ============================================================ */
 
   const finaleMark = $('.finale-mark');
-  const finaleLetters = finaleMark ? $$('span', finaleMark) : [];
-  if (finaleMark && finaleLetters.length && finePointer && !reduceMotion) {
-    let lightFrame = 0;
+  if (finaleMark && finePointer && !reduceMotion) {
     finaleMark.addEventListener('pointermove', (event) => {
-      cancelAnimationFrame(lightFrame);
-      lightFrame = requestAnimationFrame(() => {
-        finaleLetters.forEach((letter) => {
-          const rect = letter.getBoundingClientRect();
-          const distance = Math.hypot(
-            event.clientX - (rect.left + rect.width / 2),
-            event.clientY - (rect.top + rect.height / 2),
-          );
-          letter.style.setProperty('--lit', Math.pow(clamp(1 - distance / 320, 0, 1), 1.4).toFixed(3));
-        });
-      });
+      const rect = finaleMark.getBoundingClientRect();
+      finaleMark.style.setProperty('--mx', `${Math.round(event.clientX - rect.left)}px`);
+      finaleMark.style.setProperty('--my', `${Math.round(event.clientY - rect.top)}px`);
     }, { passive: true });
-    finaleMark.addEventListener('pointerleave', () => {
-      finaleLetters.forEach((letter) => letter.style.setProperty('--lit', '0'));
+  }
+
+  /* ============================================================
+     PROJECT NOTES · click a project for the full story
+     ============================================================ */
+
+  const PROJECT_NOTES = {
+    '01': {
+      story: 'A team-built AI recruiting workspace from MS Spectra 2026, where it placed 2nd. Candidate resumes are parsed and scored, interviews are structured around the parsed profile, and every answer lands in one review sheet before a human signs off. React front end, FastAPI services, Supabase for auth and data.',
+      flow: ['Resume PDF', 'Parser + scorer', 'Candidate profile', 'Interview engine', 'Review sheet'],
+      points: ['Resume analysis and scoring', 'Structured interview rounds', 'Human review before decisions'],
+    },
+    '02': {
+      story: 'A local-first CLI for JavaScript and TypeScript codebases. It builds the module dependency graph, then answers the question that matters during a refactor: if this file breaks, what else breaks? Failures are traced outward through the graph so you see the blast radius before you touch anything.',
+      flow: ['Repository', 'Import graph', 'BFS trace', 'Impact report'],
+      points: ['Maps JS/TS module dependencies', 'Traces failure spread by depth', 'Local-first CLI workflow'],
+    },
+    '03': {
+      story: 'A database privacy tool for PostgreSQL. It finds sensitive columns, proposes what to mask, and waits for human approval. Masking is enforced by security-barrier views, so downstream queries never see raw values - the protection lives in the database, not in application code.',
+      flow: ['Schema', 'Sensitive scan', 'Human approval', 'Barrier view', 'Safe queries'],
+      points: ['Finds sensitive columns', 'Nothing is masked without approval', 'Enforced in PostgreSQL, not app code'],
+    },
+    '04': {
+      story: 'An emergency-routing MVP on a graph database. Incident reports are reviewed before they count, road impacts are applied transactionally, and routes are computed per vehicle with Dijkstra over Neo4j - so an ambulance route can differ from a car route.',
+      flow: ['Incident reports', 'Review queue', 'Road graph', 'Dijkstra', 'Vehicle route'],
+      points: ['Incidents count only after review', 'Road impacts applied transactionally', 'Routes differ per vehicle type'],
+    },
+    '05': {
+      story: 'A computer-vision study: a U-Net trained to reconstruct satellite imagery from synthetic cloudy and clear pairs, measured with PSNR and SSIM. The interesting part is the evaluation loop - generating realistic cloud cover and checking how much signal survives.',
+      flow: ['Cloudy image', 'U-Net', 'Reconstruction', 'PSNR / SSIM'],
+      points: ['Synthetic cloudy and clear pairs', 'Measured with PSNR and SSIM', 'Research prototype'],
+    },
+    '06': {
+      story: 'An IEEE CS learning platform with 30 debugging challenges. Scoring is server controlled, challenges run against timers, and a leaderboard keeps the competitive edge - built so students practice reading code and fixing what is broken.',
+      flow: ['Challenge', 'Code edit', 'Server scoring', 'Leaderboard'],
+      points: ['30 debugging challenges', 'Server-controlled scoring and timers', 'Leaderboard for the competitive edge'],
+    },
+  };
+
+  const projectDialog = $('#projectDialog');
+
+  const openProjectNotes = (item) => {
+    if (!projectDialog || !item) return;
+    const index = item.querySelector('.work-index')?.textContent.trim() || '';
+    const notes = PROJECT_NOTES[index] || { story: item.querySelector('.work-line')?.textContent || '', flow: [], points: [] };
+    const set = (sel, value) => { const el = $(sel); if (el) el.textContent = value; };
+    set('#dialogIndex', index);
+    set('#dialogMeta', `SELECTED WORK · ${item.querySelector('.work-year')?.textContent.trim() || ''}`);
+    set('#dialogTitle', item.querySelector('.work-name')?.textContent.trim() || 'Project');
+    set('#dialogCopy', notes.story);
+
+    const flow = $('#dialogFlow');
+    if (flow) {
+      flow.innerHTML = '';
+      notes.flow.forEach((step, i) => {
+        if (i > 0) {
+          const arrow = document.createElement('span');
+          arrow.className = 'flow-arrow';
+          arrow.textContent = '→';
+          flow.append(arrow);
+        }
+        const node = document.createElement('span');
+        node.className = 'flow-node';
+        node.textContent = step;
+        flow.append(node);
+      });
+    }
+
+    const points = $('#dialogPoints');
+    if (points) {
+      points.innerHTML = '';
+      notes.points.forEach((point) => {
+        const li = document.createElement('li');
+        li.textContent = point;
+        points.append(li);
+      });
+    }
+
+    const tags = $('#dialogTags');
+    if (tags) {
+      tags.innerHTML = '';
+      item.querySelectorAll('.work-tags li').forEach((li) => tags.append(li.cloneNode(true)));
+    }
+
+    const links = $('#dialogLinks');
+    if (links) {
+      links.innerHTML = '';
+      item.querySelectorAll('.work-links a').forEach((a) => links.append(a.cloneNode(true)));
+    }
+
+    if (typeof projectDialog.showModal === 'function') projectDialog.showModal();
+    else projectDialog.setAttribute('open', '');
+  };
+
+  $$('.work-item').forEach((item) => {
+    const links = item.querySelector('.work-links');
+    if (links) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'work-notes';
+      btn.innerHTML = 'project notes <span aria-hidden="true">+</span>';
+      btn.addEventListener('click', () => openProjectNotes(item));
+      links.after(btn);
+    }
+    item.querySelector('.work-media')?.addEventListener('click', () => openProjectNotes(item));
+  });
+
+  if (projectDialog) {
+    $('.dialog-close', projectDialog)?.addEventListener('click', () => projectDialog.close());
+    projectDialog.addEventListener('click', (event) => {
+      if (event.target === projectDialog) projectDialog.close();
     });
   }
 

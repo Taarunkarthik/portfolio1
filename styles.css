@@ -91,8 +91,7 @@ a:focus-visible, button:focus-visible { outline: 2.5px solid var(--ink); outline
 body.loaded .site-header { opacity: 1; transform: none; }
 .site-header.scrolled {
   border-bottom: 1px solid var(--line);
-  background: rgba(246, 242, 233, 0.82);
-  backdrop-filter: blur(12px);
+  background: rgba(246, 242, 233, 0.97);
 }
 .nav-inner {
   display: flex;
@@ -274,7 +273,7 @@ body.loaded .scroll-cue { opacity: 1; transform: translateX(-50%); transition-de
 
 .ch {
   display: inline-block;
-  transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 body.pen-ready .hero-hello .ch { opacity: 0; }
 .hero-hello .ch.on { opacity: 1; }
@@ -293,8 +292,8 @@ body.pen-ready .hero-hello .ch { opacity: 0; }
 
 body.pen-ready .work-item { opacity: 0; translate: 0 18px; }
 body.pen-ready .work-item.inked { opacity: 1; translate: 0 0; transition: opacity 0.6s ease, translate 0.6s var(--ease); }
-body.pen-ready .writeable .ch { opacity: 0; filter: blur(1.6px); transform: translateY(3px); }
-body.pen-ready .writeable .ch.on { opacity: 1; filter: none; transform: none; }
+body.pen-ready .writeable .ch { opacity: 0; transform: translateY(3px); }
+body.pen-ready .writeable .ch.on { opacity: 1; transform: none; }
 
 .about-body { display: grid; max-width: 640px; gap: 12px; margin: 26px 0 0 clamp(0px, 8vw, 120px); }
 .about-text { margin: 0; color: var(--muted); font-size: 16.5px; line-height: 1.8; }
@@ -374,6 +373,21 @@ body.pen-ready .step-icon path { opacity: 0; }
 .work-links a:hover { border-color: var(--ink); }
 .work-more { margin: 36px 0 0; color: var(--muted); font: 500 19px var(--hand); }
 .work-more a { color: var(--ink); }
+.work-media { cursor: pointer; }
+.work-notes {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--ink);
+  font: 500 11px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.work-notes:hover { border-color: var(--ink); }
+.work-notes span { margin-left: 4px; }
 
 /* ---------- contact ---------- */
 
@@ -410,21 +424,28 @@ body.pen-ready .step-icon path { opacity: 0; }
 .contact-strip i { color: var(--ink); font-style: normal; }
 
 .finale-mark {
-  display: flex;
+  position: relative;
   width: 100%;
-  justify-content: center;
   margin-top: clamp(50px, 8vw, 90px);
   color: rgba(22, 22, 26, 0.06);
   font: 400 clamp(64px, 20vw, 300px)/0.8 var(--serif);
   letter-spacing: -0.04em;
+  text-align: center;
+  text-indent: 0.02em;
   user-select: none;
 }
-.finale-mark span {
-  display: inline-block;
-  color: rgba(22, 22, 26, calc(0.06 + 0.8 * var(--lit, 0)));
-  text-shadow: 0 0 calc(40px * var(--lit, 0)) rgba(227, 178, 60, calc(0.5 * var(--lit, 0)));
-  transition: color 0.25s ease, text-shadow 0.25s ease;
+.finale-mark::after {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  content: 'TAARUN';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  -webkit-mask-image: radial-gradient(circle 210px at var(--mx, -400px) var(--my, -400px), #000 0%, rgba(0, 0, 0, 0.65) 42%, transparent 72%);
+  mask-image: radial-gradient(circle 210px at var(--mx, -400px) var(--my, -400px), #000 0%, rgba(0, 0, 0, 0.65) 42%, transparent 72%);
 }
+.finale-mark:hover::after { opacity: 1; }
 .wax-seal {
   display: grid;
   width: 74px;
@@ -485,6 +506,67 @@ body.pen-ready .step-icon path { opacity: 0; }
   pointer-events: none;
 }
 .ink-piece { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- project notes dialog ---------- */
+
+.project-dialog {
+  width: min(660px, calc(100vw - 40px));
+  max-height: min(84vh, 720px);
+  overflow: auto;
+  padding: 26px 28px 28px;
+  border: 1.5px solid var(--text);
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: 10px 10px 0 rgba(22, 22, 26, 0.18);
+}
+.project-dialog::backdrop { background: rgba(27, 37, 96, 0.32); backdrop-filter: blur(2px); }
+.dialog-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: 9.5px var(--sans);
+  letter-spacing: 0.14em;
+}
+.dialog-top > span:first-child { display: grid; width: 26px; height: 26px; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; color: var(--ink); font: 10px var(--sans); }
+.dialog-close {
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border: 1.5px solid var(--text);
+  background: none;
+  font: 16px/1 var(--sans);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.dialog-close:hover { background: var(--ink); color: var(--paper); }
+.project-dialog h3 { margin: 16px 0 6px; color: var(--ink); font: 600 clamp(30px, 4vw, 42px)/1.05 var(--hand); }
+.project-dialog > p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+.dialog-label { margin: 18px 0 0 !important; color: var(--ink) !important; font: 500 9.5px var(--sans) !important; letter-spacing: 0.16em; }
+.dialog-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  background: var(--surface);
+}
+.flow-node { padding: 6px 10px; border: 1.2px solid var(--text); font: 9px var(--sans); letter-spacing: 0.06em; text-transform: uppercase; }
+.flow-node:first-child { background: var(--saffron); }
+.flow-node:last-child { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.flow-arrow { color: var(--muted); font: 12px var(--sans); }
+.dialog-points { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.dialog-points li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; color: var(--text); font-size: 13.5px; line-height: 1.5; }
+.dialog-points li::before { color: var(--ink); content: '▪'; }
+.project-dialog .tag-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 0; padding: 0; list-style: none; }
+.project-dialog .tag-list li { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 11.5px; }
+.project-dialog .panel-links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.project-dialog .panel-links a { border-bottom: 1px solid transparent; color: var(--ink); font-size: 13px; }
+.project-dialog .panel-links a:hover { border-color: var(--ink); }
 
 /* ---------- toast ---------- */
 
